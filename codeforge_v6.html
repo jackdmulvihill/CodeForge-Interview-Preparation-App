@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeForge v6 — Interview Practice</title>
+
+<!-- CodeMirror core -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<!-- Modes -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<!-- Addons -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/comment/comment.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/continuelist.min.js"></script>
+<!-- Lint -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/lint/lint.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/lint/lint.min.js"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Sora:wght@300;400;500;600;700&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0f17;--bg2:#111420;--bg3:#181c2e;--bg4:#1e2235;--bg5:#242840;
+  --border:#252d45;--border2:#2e3a58;--border3:#3a4a6a;
+  --text:#cdd6f4;--text2:#6c7a9c;--text3:#404860;
+  --green:#a6e3a1;--green2:#1e5c3a;--green3:#0d2418;--green4:#112c1e;
+  --blue:#89b4fa;--blue2:#1a3d8a;--blue3:#0a1838;
+  --yellow:#f9e2af;--yellow2:#7a5c10;--yellow3:#1e1605;
+  --red:#f38ba8;--red2:#7a1a2a;--red3:#1e0810;
+  --purple:#cba6f7;--purple2:#4a2080;--purple3:#180a30;
+  --orange:#fab387;--orange2:#7a3c10;--orange3:#200e04;
+  --teal:#94e2d5;--teal2:#0e5c54;--teal3:#041e1c;
+  --sky:#89dceb;--sky2:#0e5068;--sky3:#031520;
+  --mono:'JetBrains Mono',monospace;--sans:'Sora',sans-serif;
+  /* CodeMirror colors */
+  --cm-bg:#0d0f17;--cm-gutter:#111420;--cm-cursor:#cdd6f4;
+  --cm-selection:#2e3a58;--cm-activeline:#161a2a;
+}
+
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+/* ── CodeMirror custom theme ── */
+.CodeMirror{
+  height:100% !important;
+  background:var(--cm-bg) !important;
+  color:var(--text) !important;
+  font-family:var(--mono) !important;
+  font-size:13px !important;
+  line-height:1.75 !important;
+  border:none !important;
+}
+.CodeMirror-gutters{background:var(--cm-gutter) !important;border-right:1px solid var(--border) !important}
+.CodeMirror-linenumber{color:var(--text3) !important;padding:0 10px !important}
+.CodeMirror-cursor{border-left:2px solid var(--cm-cursor) !important}
+.CodeMirror-selected{background:var(--cm-selection) !important}
+.CodeMirror-activeline-background{background:var(--cm-activeline) !important}
+.CodeMirror-matchingbracket{color:var(--teal) !important;background:var(--teal3) !important;border-radius:2px;font-weight:600}
+
+/* Python syntax colors */
+.cm-s-codeforge span.cm-keyword{color:#cba6f7}       /* purple — def, for, if, return */
+.cm-s-codeforge span.cm-def{color:#89b4fa}            /* blue — function names */
+.cm-s-codeforge span.cm-variable{color:var(--text)}
+.cm-s-codeforge span.cm-variable-2{color:#89dceb}     /* sky — self, cls */
+.cm-s-codeforge span.cm-operator{color:#89dceb}
+.cm-s-codeforge span.cm-number{color:#fab387}         /* orange */
+.cm-s-codeforge span.cm-string{color:#a6e3a1}         /* green */
+.cm-s-codeforge span.cm-string-2{color:#a6e3a1}
+.cm-s-codeforge span.cm-comment{color:#585b70;font-style:italic}
+.cm-s-codeforge span.cm-builtin{color:#f9e2af}        /* yellow — print, len, range */
+.cm-s-codeforge span.cm-atom{color:#fab387}           /* True, False, None */
+.cm-s-codeforge span.cm-meta{color:var(--text2)}
+.cm-s-codeforge span.cm-bracket{color:#89dceb}
+.cm-s-codeforge span.cm-punctuation{color:var(--text2)}
+
+/* SQL syntax colors */
+.cm-s-codeforge span.cm-keyword.cm-sql{color:#cba6f7}
+.cm-s-codeforge .CodeMirror-line .cm-keyword{color:#cba6f7}
+.cm-s-codeforge .cm-string{color:#a6e3a1}
+
+.CodeMirror-scroll{padding-bottom:20px}
+.CodeMirror-lines{padding:14px 0}
+
+/* ── Lint gutter + markers ── */
+.CodeMirror-lint-marker-error,.CodeMirror-lint-marker-warning{font-size:11px;line-height:1}
+.CodeMirror-lint-marker-error::after{content:'●';color:var(--red);font-size:10px}
+.CodeMirror-lint-marker-warning::after{content:'●';color:var(--yellow);font-size:10px}
+.CodeMirror-lint-tooltip{background:var(--bg3);border:1px solid var(--red2);color:var(--red);font-family:var(--mono);font-size:11px;padding:5px 9px;border-radius:5px;max-width:320px;line-height:1.5}
+.lint-error-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:5px;flex-shrink:0}
+.lint-warn-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--yellow);margin-right:5px;flex-shrink:0}
+/* Lint text marks — override CDN background-image (invisible on dark themes) with solid underlines */
+.CodeMirror-lint-mark-error{background-image:none !important;border-bottom:2px solid var(--red) !important;padding-bottom:1px}
+.CodeMirror-lint-mark-warning{background-image:none !important;border-bottom:2px solid var(--yellow) !important;padding-bottom:1px}
+.CodeMirror-lint-line-error{background:rgba(243,139,168,0.10) !important}
+.CodeMirror-lint-line-warning{background:rgba(249,226,175,0.08) !important}
+/* status bar for lint */
+.lint-status{padding:4px 12px;background:var(--bg3);border-top:1px solid var(--border);font-size:11px;font-family:var(--mono);display:flex;align-items:center;gap:6px;flex-shrink:0;min-height:24px}
+.lint-status.ok{color:var(--text3)}
+.lint-status.has-error{color:var(--red)}
+.lint-status.has-warn{color:var(--yellow)}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:9px 16px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;gap:10px;z-index:10}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;letter-spacing:-.5px;white-space:nowrap}
+.logo-box{width:25px;height:25px;background:var(--green);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#000;font-family:var(--mono);font-weight:700}
+.hdr-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:4px 11px;font-size:11px;color:var(--text2);font-family:var(--mono);white-space:nowrap}
+.pill b{color:var(--green)}
+.icon-btn{background:var(--bg3);border:1px solid var(--border2);border-radius:7px;padding:5px 11px;font-size:11px;color:var(--text2);cursor:pointer;font-family:var(--sans);font-weight:500;transition:all .15s;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.icon-btn:hover{border-color:var(--green2);color:var(--green);background:var(--green4)}
+.icon-btn svg{width:12px;height:12px;flex-shrink:0}
+
+/* ── SCREENS ── */
+.screen{flex:1;display:none;flex-direction:column;overflow:hidden}
+.screen.active{display:flex}
+
+/* ══ DASHBOARD ══ */
+.dash-scroll{flex:1;overflow-y:auto;padding:20px}
+.dash-inner{max-width:900px;margin:0 auto}
+.hero{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:22px 24px;margin-bottom:18px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;right:-50px;top:-50px;width:200px;height:200px;background:var(--green);opacity:.025;border-radius:50%;pointer-events:none}
+.hero h1{font-size:20px;font-weight:700;letter-spacing:-.5px;margin-bottom:4px}
+.hero p{color:var(--text2);font-size:13px;line-height:1.6;max-width:540px}
+.prog-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:5px;margin-top:14px}
+.prog-bar{height:4px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--blue));border-radius:3px;transition:width .6s}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.scard{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.scard .v{font-size:21px;font-weight:700;font-family:var(--mono)}
+.scard .l{font-size:11px;color:var(--text2);margin-top:3px}
+.scard.g .v{color:var(--green)}.scard.b .v{color:var(--blue)}.scard.y .v{color:var(--yellow)}.scard.o .v{color:var(--orange)}
+.sh{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.daily-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.daily-tag{display:inline-flex;padding:3px 10px;border-radius:14px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;background:var(--purple3);color:var(--purple);border:1px solid var(--purple2);margin-bottom:6px}
+.daily-title{font-size:14px;font-weight:600;margin-bottom:3px}
+.daily-meta{font-size:12px;color:var(--text2)}
+.daily-btn{background:var(--green);color:#000;border:none;border-radius:8px;padding:10px 20px;font-size:13px;font-family:var(--sans);font-weight:700;cursor:pointer;white-space:nowrap;transition:opacity .15s}
+.daily-btn:hover{opacity:.85}
+.diff-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.dcard{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px;transition:all .15s}
+.dcard:hover{transform:translateY(-1px)}
+.dcard.easy:hover{border-color:var(--green2);background:var(--green4)}
+.dcard.medium:hover{border-color:var(--yellow2);background:var(--yellow3)}
+.dcard.sql:hover{border-color:var(--teal2);background:var(--teal3)}
+.dlbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px}
+.dcard.easy .dlbl{color:var(--green)}.dcard.medium .dlbl{color:var(--yellow)}.dcard.sql .dlbl{color:var(--teal)}
+.dcard h3{font-size:14px;font-weight:600;margin-bottom:4px}
+.dcard p{font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:12px}
+.dcard-btn{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:7px;font-size:12px;font-family:var(--sans);color:var(--text);cursor:pointer;font-weight:500;transition:all .1s}
+.dcard.easy .dcard-btn:hover{background:var(--green3);border-color:var(--green2);color:var(--green)}
+.dcard.medium .dcard-btn:hover{background:var(--yellow3);border-color:var(--yellow2);color:var(--yellow)}
+.dcard.sql .dcard-btn:hover{background:var(--teal3);border-color:var(--teal2);color:var(--teal)}
+.weak-box{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:20px}
+.tag{display:inline-block;padding:3px 8px;background:var(--bg3);border:1px solid var(--border2);border-radius:4px;font-size:11px;color:var(--text2);margin:2px;font-family:var(--mono)}
+.tag.hot{background:var(--red3);border-color:var(--red2);color:var(--red)}
+
+/* ══ INTERVIEW ══ */
+.int-hdr{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;gap:8px;flex-wrap:wrap}
+.int-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.back-btn{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:12px;color:var(--text2);cursor:pointer;font-family:var(--sans);transition:all .1s}
+.back-btn:hover{border-color:var(--border3);color:var(--text)}
+.prob-name{font-size:13px;font-weight:600}
+.badge{padding:3px 8px;border-radius:12px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;border:1px solid}
+.badge.easy{background:var(--green3);color:var(--green);border-color:var(--green2)}
+.badge.medium{background:var(--yellow3);color:var(--yellow);border-color:var(--yellow2)}
+.badge.sql{background:var(--teal3);color:var(--teal);border-color:var(--teal2)}
+.badge.retry{background:var(--orange3);color:var(--orange);border-color:var(--orange2)}
+.badge.reinforce{background:var(--purple3);color:var(--purple);border-color:var(--purple2)}
+.int-right{display:flex;align-items:center;gap:7px}
+.timer{font-family:var(--mono);font-size:16px;font-weight:600;min-width:52px;text-align:right}
+.timer.warn{color:var(--yellow)}.timer.danger{color:var(--red)}
+.cbtn{border-radius:6px;padding:6px 12px;font-size:12px;font-family:var(--sans);cursor:pointer;font-weight:600;transition:all .15s;border:1px solid;white-space:nowrap}
+.btn-giveup{background:var(--bg3);border-color:var(--border);color:var(--text2)}
+.btn-giveup:hover{border-color:var(--red2);color:var(--red);background:var(--red3)}
+.btn-run{background:var(--bg3);border-color:var(--blue2);color:var(--blue)}
+.btn-run:hover{background:var(--blue3);border-color:var(--blue)}
+.btn-run:disabled{opacity:.5;cursor:not-allowed}
+.btn-submit{background:var(--green2);border-color:var(--green2);color:#fff}
+.btn-submit:hover{background:var(--green);border-color:var(--green);color:#000}
+
+/* BODY split */
+.int-body{flex:1;display:flex;overflow:hidden;min-height:0}
+
+/* LEFT PANEL */
+.left-panel{width:42%;min-width:280px;max-width:440px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;flex-shrink:0}
+.left-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;overflow-x:auto}
+.ltab{padding:9px 14px;font-size:12px;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;transition:all .1s;font-weight:500;white-space:nowrap;flex-shrink:0}
+.ltab.active{color:var(--text);border-bottom-color:var(--green)}
+.ltab:hover:not(.active){color:var(--text3);}
+.left-pane{flex:1;overflow-y:auto;padding:14px;display:none}
+.left-pane.active{display:block}
+
+.pdesc{font-size:13px;line-height:1.8;color:var(--text)}
+.pdesc code{background:var(--bg3);padding:1px 5px;border-radius:3px;font-family:var(--mono);font-size:12px;color:var(--sky)}
+.psec{margin-bottom:14px}
+.psec-hd{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.ex-box{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:10px;margin-bottom:6px;font-family:var(--mono);font-size:12px;line-height:1.7}
+.ex-lbl{font-size:10px;color:var(--text2);margin-bottom:4px;font-family:var(--sans)}
+.clist{list-style:none;font-size:12px;color:var(--text2);line-height:2;font-family:var(--mono)}
+.clist li::before{content:'· ';color:var(--border3)}
+
+/* Schema pane */
+.schema-table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px}
+.schema-table th{background:var(--bg3);padding:6px 10px;text-align:left;font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;border:1px solid var(--border)}
+.schema-table td{padding:6px 10px;border:1px solid var(--border);font-family:var(--mono);color:var(--text2)}
+.schema-table td:first-child{color:var(--teal)}
+.sample-data{background:var(--bg3);border:1px solid var(--border);border-radius:7px;overflow:hidden;margin-bottom:12px;overflow-x:auto}
+.sample-data table{width:100%;border-collapse:collapse;font-size:11px;font-family:var(--mono)}
+.sample-data th{background:var(--bg4);padding:6px 10px;text-align:left;color:var(--text2);font-weight:600;border-bottom:1px solid var(--border)}
+.sample-data td{padding:5px 10px;color:var(--text);border-bottom:1px solid var(--border)}
+.sample-data tr:last-child td{border-bottom:none}
+/* inline schema divider inside problem pane */
+.schema-inline{margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.schema-inline-hd{font-size:10px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.schema-inline-hd::before{content:'';display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--teal3);border:1px solid var(--teal2)}
+
+/* Hints pane */
+.hint-reveal-btn{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:8px;font-size:12px;font-family:var(--sans);color:var(--text2);cursor:pointer;font-weight:500;transition:all .1s;margin-bottom:8px;text-align:center}
+.hint-reveal-btn:hover{border-color:var(--yellow2);color:var(--yellow);background:var(--yellow3)}
+.hint-card{background:var(--yellow3);border:1px solid var(--yellow2);border-radius:7px;padding:11px;margin-bottom:10px;font-size:12px;color:var(--yellow);line-height:1.7;display:none}
+.hint-card.show{display:block}
+
+/* Reference pane (retry mode) */
+.ref-banner{background:linear-gradient(135deg,var(--orange3),var(--bg3));border:1px solid var(--orange2);border-radius:8px;padding:10px 12px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.ref-banner-dot{width:8px;height:8px;background:var(--orange);border-radius:50%;flex-shrink:0}
+.ref-banner p{font-size:12px;color:var(--orange);font-weight:600}
+.ref-hd{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.ref-text{font-size:12px;line-height:1.8;color:var(--text2);margin-bottom:14px}
+.ref-text strong{color:var(--text)}
+.ref-code{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:12px;font-family:var(--mono);font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-x:auto;color:var(--text2);margin-bottom:6px}
+
+/* RIGHT — editor */
+.right-panel{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;min-height:0}
+.editor-topbar{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:var(--bg3);border-bottom:1px solid var(--border);flex-shrink:0}
+.editor-topbar-left{display:flex;align-items:center;gap:8px}
+.lang-label{font-size:11px;color:var(--text3);font-family:var(--mono);background:var(--bg4);border:1px solid var(--border);border-radius:4px;padding:2px 8px}
+.mode-pill{padding:3px 8px;border-radius:10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.mode-pill.normal{background:var(--bg4);color:var(--text2)}
+.mode-pill.retry{background:var(--orange3);color:var(--orange);border:1px solid var(--orange2)}
+.mode-pill.reinforce{background:var(--purple3);color:var(--purple);border:1px solid var(--purple2)}
+.mode-pill.sql{background:var(--teal3);color:var(--teal);border:1px solid var(--teal2)}
+.cursor-pos{font-size:11px;color:var(--text3);font-family:var(--mono)}
+
+/* CodeMirror wrapper */
+.cm-wrap{flex:1;overflow:hidden;min-height:0;position:relative}
+.cm-wrap .CodeMirror{height:100% !important}
+
+/* TEST PANEL */
+.test-panel{flex-shrink:0;border-top:1px solid var(--border);background:var(--bg2);max-height:210px;overflow:hidden;display:none;flex-direction:column}
+.test-panel.show{display:flex}
+.test-panel-hdr{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;border-bottom:1px solid var(--border);background:var(--bg3);font-size:12px;font-weight:600;flex-shrink:0}
+.test-panel-close{background:none;border:none;color:var(--text2);cursor:pointer;font-size:13px;padding:2px 6px;font-family:var(--mono)}
+.test-panel-close:hover{color:var(--text)}
+.test-cases{overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.tc{display:flex;align-items:flex-start;gap:9px;padding:9px;background:var(--bg3);border:1px solid var(--border);border-radius:7px;font-size:12px}
+.tc.pass{border-color:var(--green2);background:var(--green4)}
+.tc.fail{border-color:var(--red2);background:var(--red3)}
+.tc-dot{width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;margin-top:1px}
+.tc-dot.pass{background:var(--green2);color:#fff}
+.tc-dot.fail{background:var(--red2);color:#fff}
+.tc-dot.pending{background:var(--bg4);border:1px solid var(--border2)}
+.tc-body{flex:1;min-width:0}
+.tc-title{font-weight:600;font-size:12px;margin-bottom:3px}
+.tc.pass .tc-title{color:var(--green)}.tc.fail .tc-title{color:var(--red)}
+.tc-detail{font-family:var(--mono);font-size:11px;color:var(--text2);line-height:1.7}
+.tc-detail .lbl{color:var(--text3)}
+.tc-detail .actual-pass{color:var(--green)}
+.tc-detail .actual-fail{color:var(--red)}
+.test-summary{padding:8px 12px;font-size:12px;font-weight:600;border-top:1px solid var(--border);flex-shrink:0}
+.test-summary.ok{color:var(--green)}.test-summary.partial{color:var(--yellow)}.test-summary.bad{color:var(--red)}
+
+.editor-footer{padding:6px 12px;background:var(--bg3);border-top:1px solid var(--border);font-size:11px;color:var(--text3);flex-shrink:0;display:flex;justify-content:space-between}
+
+/* ══ FEEDBACK ══ */
+.fb-screen{flex:1;overflow-y:auto}
+.fb-hero{padding:16px 20px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;flex-shrink:0}
+.result-orb{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;font-family:var(--mono);font-weight:700;border:2px solid}
+.result-orb.pass{background:var(--green3);border-color:var(--green2);color:var(--green)}
+.result-orb.fail{background:var(--red3);border-color:var(--red2);color:var(--red)}
+.result-orb.learn{background:var(--yellow3);border-color:var(--yellow2);color:var(--yellow)}
+.fb-title{font-size:16px;font-weight:700}
+.fb-sub{font-size:12px;color:var(--text2);margin-top:3px;line-height:1.5;max-width:600px}
+.fb-body{padding:16px 20px;max-width:820px;margin:0 auto}
+.metrics{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.met{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;flex:1;min-width:80px;text-align:center}
+.met .mv{font-size:17px;font-weight:700;font-family:var(--mono)}
+.met .ml{font-size:10px;color:var(--text2);margin-top:2px}
+.met.g .mv{color:var(--green)}.met.b .mv{color:var(--blue)}.met.y .mv{color:var(--yellow)}
+.fcard{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px}
+.fcard.highlight{border-color:var(--green2)}
+.fcard.warn{border-color:var(--yellow2)}
+.fcard h3{font-size:12px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:7px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px}
+.fcard-ico{font-size:12px;width:16px;text-align:center}
+.fbtext{font-size:13px;line-height:1.85;color:var(--text2)}
+.fbtext strong{color:var(--text);font-weight:600}
+.fbtext code{background:var(--bg3);padding:2px 5px;border-radius:3px;font-family:var(--mono);font-size:11px;color:var(--sky)}
+.code-preview{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:12px;font-family:var(--mono);font-size:12px;line-height:1.85;margin-top:8px;white-space:pre-wrap;overflow-x:auto;color:var(--text2)}
+
+.prove-banner{background:linear-gradient(135deg,var(--orange3),rgba(24,28,46,.9));border:1px solid var(--orange2);border-radius:10px;padding:14px;margin-bottom:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.prove-banner h3{font-size:13px;font-weight:700;color:var(--orange);margin-bottom:2px}
+.prove-banner p{font-size:12px;color:var(--text2);line-height:1.5}
+.prove-btn{background:var(--orange);color:#000;border:none;border-radius:7px;padding:9px 16px;font-size:12px;font-family:var(--sans);font-weight:700;cursor:pointer;white-space:nowrap;margin-left:auto;transition:opacity .15s}
+.prove-btn:hover{opacity:.85}
+.reinforce-banner{background:linear-gradient(135deg,var(--purple3),rgba(24,28,46,.9));border:1px solid var(--purple2);border-radius:10px;padding:14px;margin-bottom:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.reinforce-banner h3{font-size:13px;font-weight:700;color:var(--purple);margin-bottom:2px}
+.reinforce-banner p{font-size:12px;color:var(--text2);line-height:1.5}
+.reinforce-btn{background:var(--purple);color:#000;border:none;border-radius:7px;padding:9px 16px;font-size:12px;font-family:var(--sans);font-weight:700;cursor:pointer;white-space:nowrap;margin-left:auto;transition:opacity .15s}
+.reinforce-btn:hover{opacity:.85}
+.action-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.act-btn{flex:1;border-radius:8px;padding:10px;font-size:13px;font-family:var(--sans);font-weight:600;cursor:pointer;transition:all .15s;text-align:center;min-width:120px}
+.act-btn.primary{background:linear-gradient(135deg,var(--green2),#084d32);border:1px solid var(--green2);color:#fff}
+.act-btn.primary:hover{opacity:.9}
+.act-btn.secondary{background:var(--bg2);border:1px solid var(--border);color:var(--text)}
+.act-btn.secondary:hover{border-color:var(--border3);background:var(--bg3)}
+
+/* LOADING */
+.overlay{position:fixed;inset:0;background:rgba(13,15,23,.9);display:none;align-items:center;justify-content:center;z-index:999}
+.overlay.show{display:flex}
+.overlay-box{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:26px 36px;text-align:center;min-width:210px}
+.spinner{width:26px;height:26px;border:2px solid var(--border2);border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.overlay-txt{font-size:12px;color:var(--text2)}
+
+.fs-toast{position:fixed;bottom:16px;right:16px;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:9px 14px;font-size:12px;color:var(--text2);z-index:1000;opacity:0;transition:opacity .3s;pointer-events:none}
+.fs-toast.show{opacity:1}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* ── API Key Modal ── */
+.apikey-modal{position:fixed;inset:0;background:rgba(13,15,23,.88);display:none;align-items:center;justify-content:center;z-index:1100}
+.apikey-modal.show{display:flex}
+.apikey-box{background:var(--bg2);border:1px solid var(--border2);border-radius:14px;padding:28px 30px;width:460px;max-width:92vw}
+.apikey-box h2{font-size:15px;font-weight:700;margin-bottom:6px}
+.apikey-box p{font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:16px}
+.apikey-box a{color:var(--blue);text-decoration:none}
+.apikey-box a:hover{text-decoration:underline}
+.apikey-input-row{display:flex;gap:8px;margin-bottom:10px}
+.apikey-input{flex:1;background:var(--bg);border:1px solid var(--border2);border-radius:7px;padding:8px 11px;font-family:var(--mono);font-size:12px;color:var(--text);outline:none;transition:border-color .15s}
+.apikey-input:focus{border-color:var(--green2)}
+.apikey-save{background:var(--green2);border:none;border-radius:7px;padding:8px 16px;font-size:12px;font-family:var(--sans);font-weight:700;color:#fff;cursor:pointer;white-space:nowrap;transition:opacity .15s}
+.apikey-save:hover{opacity:.85}
+.apikey-cancel{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:8px 14px;font-size:12px;font-family:var(--sans);color:var(--text2);cursor:pointer;transition:all .15s;width:100%;margin-top:4px}
+.apikey-cancel:hover{border-color:var(--border3);color:var(--text)}
+.apikey-note{font-size:11px;color:var(--text3);margin-top:10px;line-height:1.6}
+.key-set-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:4px;vertical-align:middle}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="logo"><div class="logo-box">{/}</div>CodeForge</div>
+  <div class="hdr-right">
+    <div class="pill">Streak <b id="h-streak">0</b> 🔥</div>
+    <div class="pill">Solved <b id="h-solved">0</b></div>
+    <div class="pill">Day <b id="h-day">1</b>/30</div>
+    <div class="pill">Acc <b id="h-acc">—</b></div>
+    <button class="icon-btn" id="apikey-btn" onclick="showApiKeyModal()" title="Set Anthropic API Key">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="10" r="3.5"/><path d="M9 10h1.5m1.5 0H13M9.5 8l3-3"/></svg>
+      <span id="apikey-lbl">API Key</span>
+    </button>
+    <button class="icon-btn" onclick="toggleFS()">
+      <svg id="fs-exp" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5"/></svg>
+      <svg id="fs-exit" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="display:none"><path d="M6 1v5H1M15 6h-5V1M10 15v-5h5M1 10h5v5"/></svg>
+      <span id="fs-lbl">Full Screen</span>
+    </button>
+  </div>
+</div>
+
+<!-- API KEY MODAL -->
+<div class="apikey-modal" id="apikey-modal">
+  <div class="apikey-box">
+    <h2>🔑 Anthropic API Key Required</h2>
+    <p>CodeForge uses the Claude API to run tests and provide AI coaching. Your key is stored only in your browser's local storage and never sent anywhere except directly to Anthropic.<br><br>
+    Get a free key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> → API Keys.</p>
+    <div class="apikey-input-row">
+      <input class="apikey-input" id="apikey-input" type="password" placeholder="sk-ant-..." autocomplete="off" spellcheck="false">
+      <button class="apikey-save" onclick="saveApiKey()">Save</button>
+    </div>
+    <button class="apikey-cancel" id="apikey-cancel-btn" onclick="closeApiKeyModal()">Cancel</button>
+    <div class="apikey-note">Your key is only used for direct requests from your browser to api.anthropic.com. It is never shared or logged by CodeForge.</div>
+  </div>
+</div>
+
+<!-- ═══ DASHBOARD ═══ -->
+<div id="s-dash" class="screen active">
+  <div class="dash-scroll"><div class="dash-inner">
+    <div class="hero">
+      <h1>Your Interview Arena</h1>
+      <p>30 days to land the offer. The AI coach teaches you to think like a programmer — starting from first principles, not clever tricks.</p>
+      <div class="prog-labels"><span>Month Progress</span><span id="d-pct">0%</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="d-bar" style="width:0%"></div></div>
+    </div>
+    <div class="stats-row">
+      <div class="scard g"><div class="v" id="d-solved">0</div><div class="l">Solved</div></div>
+      <div class="scard b"><div class="v" id="d-streak">0</div><div class="l">Streak 🔥</div></div>
+      <div class="scard y"><div class="v" id="d-acc">—</div><div class="l">Accuracy</div></div>
+      <div class="scard o"><div class="v" id="d-proven">0</div><div class="l">Concepts Proved</div></div>
+    </div>
+    <div class="daily-card">
+      <div>
+        <div class="daily-tag" id="d-tag">Today's Focus</div>
+        <div class="daily-title" id="d-title">Loading...</div>
+        <div class="daily-meta" id="d-meta"></div>
+      </div>
+      <button class="daily-btn" onclick="startDaily()">Start Daily Challenge →</button>
+    </div>
+    <div class="sh">Practice by Category</div>
+    <div class="diff-grid">
+      <div class="dcard easy">
+        <div class="dlbl">Easy — Python</div>
+        <h3>Warm Up</h3>
+        <p>Arrays, strings, hashmaps. Build intuition with real IDE experience.</p>
+        <button class="dcard-btn" onclick="startDiff('easy')">Start Easy Problem</button>
+      </div>
+      <div class="dcard medium">
+        <div class="dlbl">Medium — Python ← Target</div>
+        <h3>Interview Ready</h3>
+        <p>Sliding window, two pointers, BFS/DFS. Where entry-level offers are won.</p>
+        <button class="dcard-btn" onclick="startDiff('medium')">Start Medium Problem</button>
+      </div>
+      <div class="dcard sql">
+        <div class="dlbl">SQL — All Levels</div>
+        <h3>Database Queries</h3>
+        <p>JOINs, GROUP BY, subqueries. Common in backend and data engineering roles.</p>
+        <button class="dcard-btn" onclick="startDiff('sql')">Start SQL Problem</button>
+      </div>
+    </div>
+    <div class="sh">Weak Areas — AI Tracked</div>
+    <div class="weak-box" id="d-weak"><span style="font-size:12px;color:var(--text3)">Solve a few problems and your weak spots will appear here.</span></div>
+  </div></div>
+</div>
+
+<!-- ═══ INTERVIEW ═══ -->
+<div id="s-int" class="screen">
+  <div class="int-hdr">
+    <div class="int-left">
+      <button class="back-btn" onclick="goBack()">← Back</button>
+      <span class="prob-name" id="i-title"></span>
+      <span class="badge" id="i-badge"></span>
+      <span class="badge" id="i-mode-badge" style="display:none"></span>
+    </div>
+    <div class="int-right">
+      <span class="timer" id="i-timer">35:00</span>
+      <button class="cbtn btn-giveup" onclick="giveUp()">Give Up</button>
+      <button class="cbtn btn-run" id="run-btn" onclick="runTests()">▶ Run Tests</button>
+      <button class="cbtn btn-submit" onclick="submitSol()">Submit →</button>
+    </div>
+  </div>
+  <div class="int-body">
+    <!-- LEFT -->
+    <div class="left-panel">
+      <div class="left-tabs" id="left-tabs">
+        <div class="ltab active" id="tab-prob" onclick="switchTab('prob')">Problem</div>
+        <div class="ltab" id="tab-hints" onclick="switchTab('hints')">Hints</div>
+        <div class="ltab" id="tab-ref" onclick="switchTab('ref')" style="display:none" data-hidden="1">Reference</div>
+      </div>
+      <!-- Problem -->
+      <div class="left-pane active" id="pane-prob">
+        <div class="psec"><div class="pdesc" id="i-desc"></div></div>
+        <div class="psec"><div class="psec-hd">Examples</div><div id="i-examples"></div></div>
+        <div class="psec"><div class="psec-hd">Constraints</div><ul class="clist" id="i-constraints"></ul></div>
+        <div class="psec"><div class="psec-hd">Topics</div><div id="i-tags"></div></div>
+        <!-- SQL schema embedded inline — shown only for SQL problems -->
+        <div id="i-schema-inline" style="display:none">
+          <div class="schema-inline">
+            <div class="schema-inline-hd">Table Schemas</div>
+            <div id="i-schemas-inline"></div>
+          </div>
+          <div class="schema-inline" style="margin-top:10px;padding-top:10px">
+            <div class="schema-inline-hd">Sample Data</div>
+            <div id="i-sampledata-inline"></div>
+          </div>
+          <div class="schema-inline" style="margin-top:10px;padding-top:10px">
+            <div class="schema-inline-hd">Expected Output</div>
+            <div id="i-expected-inline"></div>
+          </div>
+        </div>
+      </div>
+      <!-- Schema -->
+      <!-- Hints -->
+      <div class="left-pane" id="pane-hints">
+        <p style="font-size:12px;color:var(--text2);margin-bottom:12px;line-height:1.6">Hints are free — but the fewer you need, the deeper your understanding.</p>
+        <button class="hint-reveal-btn" id="h1btn" onclick="showHint(1)">Reveal Hint 1</button>
+        <div class="hint-card" id="h1box"></div>
+        <button class="hint-reveal-btn" id="h2btn" onclick="showHint(2)">Reveal Hint 2</button>
+        <div class="hint-card" id="h2box"></div>
+      </div>
+      <!-- Reference (retry mode) -->
+      <div class="left-pane" id="pane-ref">
+        <div class="ref-banner"><div class="ref-banner-dot"></div><p>Retry Mode — Use this as a guide, not a copy-paste</p></div>
+        <div class="psec">
+          <div class="ref-hd">Key Insight</div>
+          <div class="ref-text" id="ref-insight">—</div>
+        </div>
+        <div class="psec">
+          <div class="ref-hd">Step-by-Step Approach</div>
+          <div class="ref-text" id="ref-approach">—</div>
+        </div>
+        <div class="psec">
+          <div class="ref-hd">Optimal Solution</div>
+          <div class="ref-code" id="ref-code">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT — Editor -->
+    <div class="right-panel">
+      <div class="editor-topbar">
+        <div class="editor-topbar-left">
+          <span class="lang-label" id="lang-label">Python 3</span>
+          <span class="mode-pill normal" id="mode-pill">Normal</span>
+          <span id="mode-label" style="color:var(--text3);font-size:11px"></span>
+        </div>
+        <span class="cursor-pos" id="cursor-pos">Ln 1, Col 1</span>
+      </div>
+      <div class="cm-wrap" id="cm-wrap"></div>
+      <div class="lint-status ok" id="lint-status">No issues detected</div>
+      <div class="test-panel" id="test-panel">
+        <div class="test-panel-hdr">
+          <span id="test-panel-title">Test Results</span>
+          <button class="test-panel-close" onclick="closeTests()">✕</button>
+        </div>
+        <div class="test-cases" id="test-cases"></div>
+        <div class="test-summary" id="test-summary" style="display:none"></div>
+      </div>
+      <div class="editor-footer">
+        <span>Ctrl+/ comment &nbsp;·&nbsp; Tab = 4 spaces &nbsp;·&nbsp; Brackets auto-close &nbsp;·&nbsp; Matching brackets highlighted</span>
+        <span id="footer-hint" style="color:var(--text3)"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FEEDBACK ═══ -->
+<div id="s-fb" class="screen">
+  <div class="fb-screen">
+    <div class="fb-hero">
+      <div class="result-orb" id="r-orb">?</div>
+      <div><div class="fb-title" id="r-title">Analyzing...</div><div class="fb-sub" id="r-sub"></div></div>
+    </div>
+    <div class="fb-body">
+      <div class="metrics" id="r-metrics"></div>
+      <div id="r-cards"></div>
+      <div class="action-row" id="r-actions"></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- #app -->
+
+<div class="overlay" id="loader"><div class="overlay-box"><div class="spinner"></div><div class="overlay-txt" id="loader-txt">Thinking...</div></div></div>
+<div class="fs-toast" id="fs-toast"></div>
+
+<script>
+/* ══ API KEY MANAGEMENT ══ */
+function getApiKey(){ return localStorage.getItem('cf_apikey')||''; }
+function updateApiKeyIndicator(){
+  const lbl=document.getElementById('apikey-lbl');
+  const btn=document.getElementById('apikey-btn');
+  if(getApiKey()){
+    lbl.innerHTML='<span class="key-set-dot"></span>API Key';
+    btn.style.borderColor='var(--green2)';
+    btn.style.color='var(--green)';
+  } else {
+    lbl.textContent='API Key';
+    btn.style.borderColor='';
+    btn.style.color='';
+  }
+}
+function showApiKeyModal(mustSet=false){
+  const modal=document.getElementById('apikey-modal');
+  const cancelBtn=document.getElementById('apikey-cancel-btn');
+  document.getElementById('apikey-input').value=getApiKey();
+  cancelBtn.style.display=mustSet?'none':'block';
+  modal.classList.add('show');
+  setTimeout(()=>document.getElementById('apikey-input').focus(),60);
+}
+function closeApiKeyModal(){ document.getElementById('apikey-modal').classList.remove('show'); }
+function saveApiKey(){
+  const val=document.getElementById('apikey-input').value.trim();
+  if(!val){ alert('Please enter a valid API key (starts with sk-ant-).'); return; }
+  localStorage.setItem('cf_apikey',val);
+  updateApiKeyIndicator();
+  closeApiKeyModal();
+  toast('API key saved — AI features are now active!');
+}
+function requireApiKey(){
+  if(getApiKey()) return true;
+  showApiKeyModal(true);
+  return false;
+}
+// Close modal on backdrop click
+document.getElementById('apikey-modal').addEventListener('click',function(e){ if(e.target===this && document.getElementById('apikey-cancel-btn').style.display!=='none') closeApiKeyModal(); });
+// Enter key in input
+document.getElementById('apikey-input').addEventListener('keydown',function(e){ if(e.key==='Enter') saveApiKey(); });
+updateApiKeyIndicator();
+
+/* ══ FULLSCREEN ══ */
+function toggleFS(){
+  if(!document.fullscreenElement){
+    document.documentElement.requestFullscreen().then(()=>{
+      document.getElementById('fs-exp').style.display='none';
+      document.getElementById('fs-exit').style.display='';
+      document.getElementById('fs-lbl').textContent='Exit Full Screen';
+      toast('Full screen on — press Esc or click to exit');
+    }).catch(()=>toast('Fullscreen not available'));
+  } else { document.exitFullscreen(); }
+}
+document.addEventListener('fullscreenchange',()=>{
+  if(!document.fullscreenElement){
+    document.getElementById('fs-exp').style.display='';
+    document.getElementById('fs-exit').style.display='none';
+    document.getElementById('fs-lbl').textContent='Full Screen';
+  }
+});
+document.addEventListener('keydown',e=>{ if(e.key==='F11'){e.preventDefault();toggleFS();} });
+function toast(msg){ const t=document.getElementById('fs-toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3000); }
+
+/* ══ PROBLEM BANK ══ */
+const PROBLEMS = {
+easy:[
+  {id:'e1',title:'Two Sum',diff:'easy',time:20,category:'Hash Table',tags:['Array','Hash Table'],
+   desc:'Given an array of integers <code>nums</code> and an integer <code>target</code>, return the indices of the two numbers that add up to <code>target</code>. Each input has exactly one solution. You may not use the same element twice.',
+   examples:[{i:'nums=[2,7,11,15], target=9',o:'[0,1]',e:'nums[0]+nums[1] = 2+7 = 9'},{i:'nums=[3,2,4], target=6',o:'[1,2]'}],
+   constraints:['2 ≤ nums.length ≤ 10⁴','−10⁹ ≤ nums[i] ≤ 10⁹','Exactly one valid answer'],
+   hints:['Store each number in a dictionary as you iterate — key=number, value=index.','For each num, compute complement = target - num. If complement is already in the dict, you found your answer.'],
+   starter:'def twoSum(nums, target):\n    # Your solution here\n    pass\n\n# Tests\nprint(twoSum([2,7,11,15], 9))  # [0, 1]\nprint(twoSum([3,2,4], 6))       # [1, 2]',
+   testCases:[{input:'twoSum([2,7,11,15], 9)',expected:'[0, 1]'},{input:'twoSum([3,2,4], 6)',expected:'[1, 2]'},{input:'twoSum([3,3], 6)',expected:'[0, 1]'}],
+   optimal:'def twoSum(nums, target):\n    seen = {}\n    for i, num in enumerate(nums):\n        complement = target - num\n        if complement in seen:\n            return [seen[complement], i]\n        seen[num] = i'},
+
+  {id:'e2',title:'Valid Parentheses',diff:'easy',time:20,category:'Stack',tags:['String','Stack'],
+   desc:'Given a string <code>s</code> containing only <code>()</code> <code>{}</code> <code>[]</code>, determine if it is valid. Open brackets must be closed by the same type in the correct order.',
+   examples:[{i:"s='()'",o:'True'},{i:"s='()[]{}'",o:'True'},{i:"s='(]'",o:'False'},{i:"s='([)]'",o:'False'}],
+   constraints:['1 ≤ s.length ≤ 10⁴','s consists of bracket characters only'],
+   hints:['A stack (list in Python) is perfect here — push opening brackets onto it.','When you see a closing bracket, pop from the stack and check if it matches. Use a dictionary to map closing → opening.'],
+   starter:"def isValid(s):\n    # Your solution here\n    pass\n\n# Tests\nprint(isValid('()'))      # True\nprint(isValid('()[]{}'))  # True\nprint(isValid('(]'))      # False",
+   testCases:[{input:"isValid('()')",expected:'True'},{input:"isValid('()[]{}')",expected:'True'},{input:"isValid('(]')",expected:'False'},{input:"isValid('([)]')",expected:'False'}],
+   optimal:"def isValid(s):\n    stack = []\n    mapping = {')':'(', '}':'{', ']':'['}\n    for ch in s:\n        if ch in mapping:\n            top = stack.pop() if stack else '#'\n            if mapping[ch] != top: return False\n        else:\n            stack.append(ch)\n    return not stack"},
+
+  {id:'e3',title:'Best Time to Buy and Sell Stock',diff:'easy',time:20,category:'Array',tags:['Array','Greedy'],
+   desc:'Given an array <code>prices</code> where <code>prices[i]</code> is the stock price on day <code>i</code>, return the maximum profit from one buy-then-sell. Return 0 if no profit is possible.',
+   examples:[{i:'prices=[7,1,5,3,6,4]',o:'5',e:'Buy day 2 (price=1), sell day 5 (price=6): profit=5'},{i:'prices=[7,6,4,3,1]',o:'0',e:'Prices only go down — no profit'}],
+   constraints:['1 ≤ prices.length ≤ 10⁵','0 ≤ prices[i] ≤ 10⁴'],
+   hints:['Track the minimum price seen so far as you scan left to right.','At each day, profit = today_price - min_price_so_far. Track the maximum of those values.'],
+   starter:'def maxProfit(prices):\n    # Your solution here\n    pass\n\n# Tests\nprint(maxProfit([7,1,5,3,6,4]))  # 5\nprint(maxProfit([7,6,4,3,1]))    # 0',
+   testCases:[{input:'maxProfit([7,1,5,3,6,4])',expected:'5'},{input:'maxProfit([7,6,4,3,1])',expected:'0'},{input:'maxProfit([1,2])',expected:'1'}],
+   optimal:'def maxProfit(prices):\n    min_price = float("inf")\n    max_profit = 0\n    for price in prices:\n        min_price = min(min_price, price)\n        max_profit = max(max_profit, price - min_price)\n    return max_profit'},
+
+  {id:'e4',title:'Contains Duplicate',diff:'easy',time:15,category:'Hash Table',tags:['Array','Hash Table'],
+   desc:'Given an integer array <code>nums</code>, return <code>True</code> if any value appears at least twice, and <code>False</code> if every element is distinct.',
+   examples:[{i:'nums=[1,2,3,1]',o:'True'},{i:'nums=[1,2,3,4]',o:'False'}],
+   constraints:['1 ≤ nums.length ≤ 10⁵','−10⁹ ≤ nums[i] ≤ 10⁹'],
+   hints:['A Python set only stores unique elements — adding a duplicate does not increase its size.','Compare len(set(nums)) to len(nums). If they differ, there is at least one duplicate.'],
+   starter:'def containsDuplicate(nums):\n    # Your solution here\n    pass\n\n# Tests\nprint(containsDuplicate([1,2,3,1]))  # True\nprint(containsDuplicate([1,2,3,4]))  # False',
+   testCases:[{input:'containsDuplicate([1,2,3,1])',expected:'True'},{input:'containsDuplicate([1,2,3,4])',expected:'False'},{input:'containsDuplicate([1,1,1,3,3,4])',expected:'True'}],
+   optimal:'def containsDuplicate(nums):\n    return len(nums) != len(set(nums))'},
+],
+medium:[
+  {id:'m1',title:'Longest Substring Without Repeating Characters',diff:'medium',time:35,category:'Sliding Window',tags:['String','Sliding Window','Hash Table'],
+   desc:'Given a string <code>s</code>, find the length of the longest substring without repeating characters.',
+   examples:[{i:"s='abcabcbb'",o:'3',e:"Answer is 'abc', length 3"},{i:"s='bbbbb'",o:'1'},{i:"s='pwwkew'",o:'3',e:"Answer is 'wke'"}],
+   constraints:['0 ≤ s.length ≤ 5×10⁴','s: English letters, digits, symbols'],
+   hints:['Use two pointers: left and right. right expands the window, left shrinks it when a repeat is found.','Keep a set of characters in the current window. When s[right] is already in the set, remove s[left] and advance left.'],
+   starter:"def lengthOfLongestSubstring(s):\n    # Your solution here\n    pass\n\n# Tests\nprint(lengthOfLongestSubstring('abcabcbb'))  # 3\nprint(lengthOfLongestSubstring('bbbbb'))     # 1\nprint(lengthOfLongestSubstring('pwwkew'))    # 3",
+   testCases:[{input:"lengthOfLongestSubstring('abcabcbb')",expected:'3'},{input:"lengthOfLongestSubstring('bbbbb')",expected:'1'},{input:"lengthOfLongestSubstring('pwwkew')",expected:'3'},{input:"lengthOfLongestSubstring('')",expected:'0'}],
+   optimal:'def lengthOfLongestSubstring(s):\n    char_set = set()\n    left = max_len = 0\n    for right in range(len(s)):\n        while s[right] in char_set:\n            char_set.remove(s[left])\n            left += 1\n        char_set.add(s[right])\n        max_len = max(max_len, right - left + 1)\n    return max_len'},
+
+  {id:'m2',title:'Container With Most Water',diff:'medium',time:35,category:'Two Pointers',tags:['Array','Two Pointers'],
+   desc:'Given integer array <code>height</code> of length <code>n</code>, find two lines that form a container holding the most water with the x-axis. Return the maximum water amount.',
+   examples:[{i:'height=[1,8,6,2,5,4,8,3,7]',o:'49',e:'Lines at index 1 and 8: min(8,7)×7=49'},{i:'height=[1,1]',o:'1'}],
+   constraints:['n == height.length','2 ≤ n ≤ 10⁵','0 ≤ height[i] ≤ 10⁴'],
+   hints:['Start with one pointer at each end — this gives the maximum width.','Water = min(height[left], height[right]) × (right - left). Always move the pointer with the shorter height inward.'],
+   starter:'def maxArea(height):\n    # Your solution here\n    pass\n\n# Tests\nprint(maxArea([1,8,6,2,5,4,8,3,7]))  # 49\nprint(maxArea([1,1]))                 # 1',
+   testCases:[{input:'maxArea([1,8,6,2,5,4,8,3,7])',expected:'49'},{input:'maxArea([1,1])',expected:'1'},{input:'maxArea([4,3,2,1,4])',expected:'16'}],
+   optimal:'def maxArea(height):\n    left, right = 0, len(height) - 1\n    best = 0\n    while left < right:\n        water = min(height[left], height[right]) * (right - left)\n        best = max(best, water)\n        if height[left] < height[right]:\n            left += 1\n        else:\n            right -= 1\n    return best'},
+
+  {id:'m3',title:'3Sum',diff:'medium',time:35,category:'Two Pointers',tags:['Array','Two Pointers','Sorting'],
+   desc:'Given integer array <code>nums</code>, return all unique triplets <code>[a, b, c]</code> such that <code>a + b + c == 0</code>. The solution set must not contain duplicate triplets.',
+   examples:[{i:'nums=[-1,0,1,2,-1,-4]',o:'[[-1,-1,2],[-1,0,1]]'},{i:'nums=[0,0,0]',o:'[[0,0,0]]'}],
+   constraints:['3 ≤ nums.length ≤ 3000','−10⁵ ≤ nums[i] ≤ 10⁵'],
+   hints:['Sort the array first. For each index i, use two pointers (l=i+1, r=end) to find pairs that sum to -nums[i].','Skip nums[i] if it equals nums[i-1] to avoid duplicate triplets. Similarly skip duplicates after finding a valid triplet.'],
+   starter:'def threeSum(nums):\n    # Your solution here\n    pass\n\n# Tests\nprint(threeSum([-1,0,1,2,-1,-4]))  # [[-1,-1,2],[-1,0,1]]\nprint(threeSum([0,0,0]))           # [[0,0,0]]',
+   testCases:[{input:'sorted([sorted(t) for t in threeSum([-1,0,1,2,-1,-4])])',expected:'[[-1, -1, 2], [-1, 0, 1]]'},{input:'threeSum([0,0,0])',expected:'[[0, 0, 0]]'},{input:'threeSum([0,1,1])',expected:'[]'}],
+   optimal:"def threeSum(nums):\n    nums.sort()\n    result = []\n    for i in range(len(nums) - 2):\n        if i > 0 and nums[i] == nums[i-1]:\n            continue\n        l, r = i + 1, len(nums) - 1\n        while l < r:\n            s = nums[i] + nums[l] + nums[r]\n            if s == 0:\n                result.append([nums[i], nums[l], nums[r]])\n                while l < r and nums[l] == nums[l+1]: l += 1\n                while l < r and nums[r] == nums[r-1]: r -= 1\n                l += 1; r -= 1\n            elif s < 0: l += 1\n            else: r -= 1\n    return result"},
+
+  {id:'m4',title:'Group Anagrams',diff:'medium',time:35,category:'Hash Table',tags:['Array','String','Hash Table','Sorting'],
+   desc:'Given an array of strings <code>strs</code>, group all anagrams together and return the groups in any order.',
+   examples:[{i:"strs=['eat','tea','tan','ate','nat','bat']",o:"[['bat'],['nat','tan'],['ate','eat','tea']]"},{i:"strs=['']",o:"[['']]"}],
+   constraints:['1 ≤ strs.length ≤ 10⁴','0 ≤ strs[i].length ≤ 100','Lowercase English letters only'],
+   hints:['Two strings are anagrams if and only if sorting their characters produces the same result.','Use a defaultdict(list). Key = tuple(sorted(s)), value = list of strings with that sorted form.'],
+   starter:"from collections import defaultdict\n\ndef groupAnagrams(strs):\n    # Your solution here\n    pass\n\n# Tests\nprint(groupAnagrams(['eat','tea','tan','ate','nat','bat']))",
+   testCases:[{input:"len(groupAnagrams(['eat','tea','tan','ate','nat','bat']))",expected:'3'},{input:"groupAnagrams([''])",expected:"[['']]"},{input:"groupAnagrams(['a'])",expected:"[['a']]"}],
+   optimal:'from collections import defaultdict\n\ndef groupAnagrams(strs):\n    groups = defaultdict(list)\n    for s in strs:\n        key = tuple(sorted(s))\n        groups[key].append(s)\n    return list(groups.values())'},
+
+  {id:'m5',title:'Product of Array Except Self',diff:'medium',time:35,category:'Array',tags:['Array','Prefix Sum'],
+   desc:'Given integer array <code>nums</code>, return an array where each element is the product of all other elements. Solve in O(n) without division.',
+   examples:[{i:'nums=[1,2,3,4]',o:'[24,12,8,6]'},{i:'nums=[-1,1,0,-3,3]',o:'[0,0,9,0,0]'}],
+   constraints:['2 ≤ nums.length ≤ 10⁵','−30 ≤ nums[i] ≤ 30'],
+   hints:['First pass (left to right): build a prefix array where prefix[i] = product of everything LEFT of i.','Second pass (right to left): multiply each output[i] by the product of everything to the RIGHT of i.'],
+   starter:'def productExceptSelf(nums):\n    # Your solution here\n    pass\n\n# Tests\nprint(productExceptSelf([1,2,3,4]))      # [24,12,8,6]\nprint(productExceptSelf([-1,1,0,-3,3]))  # [0,0,9,0,0]',
+   testCases:[{input:'productExceptSelf([1,2,3,4])',expected:'[24, 12, 8, 6]'},{input:'productExceptSelf([-1,1,0,-3,3])',expected:'[0, 0, 9, 0, 0]'},{input:'productExceptSelf([1,1])',expected:'[1, 1]'}],
+   optimal:"def productExceptSelf(nums):\n    n = len(nums)\n    output = [1] * n\n    prefix = 1\n    for i in range(n):\n        output[i] = prefix\n        prefix *= nums[i]\n    suffix = 1\n    for i in range(n - 1, -1, -1):\n        output[i] *= suffix\n        suffix *= nums[i]\n    return output"},
+],
+sql:[
+  {id:'s1',title:'Top Earners by Department',diff:'sql',time:30,category:'SQL Aggregation',tags:['GROUP BY','HAVING','JOIN'],
+   desc:'Find the department name and average salary for departments with an average salary greater than 70,000. Round the average to 2 decimal places and order by average salary descending.',
+   examples:[{i:'See Schema tab',o:'dept_name | avg_salary\nEngineering | 90000.00\nMarketing | 72500.00'}],
+   constraints:['Use ROUND(value, 2)','Only include departments with avg_salary > 70000','ORDER BY avg_salary DESC'],
+   hints:['JOIN employees to departments on dept_id = id. Then GROUP BY department name.','Use HAVING AVG(salary) > 70000 — not WHERE — because HAVING filters after grouping.'],
+   schemas:[{name:'employees',cols:[{col:'id',type:'INT PRIMARY KEY'},{col:'name',type:'VARCHAR(100)'},{col:'dept_id',type:'INT'},{col:'salary',type:'DECIMAL(10,2)'}]},{name:'departments',cols:[{col:'id',type:'INT PRIMARY KEY'},{col:'dept_name',type:'VARCHAR(100)'}]}],
+   sampleData:{employees:[['1','Alice','1','95000'],['2','Bob','1','85000'],['3','Carol','2','72000'],['4','Dave','2','73000'],['5','Eve','3','55000'],['6','Frank','3','58000']],departments:[['1','Engineering'],['2','Marketing'],['3','Support']]},
+   expectedOutput:[['Engineering','90000.00'],['Marketing','72500.00']],expectedCols:['dept_name','avg_salary'],
+   starter:"SELECT \n    d.dept_name,\n    ROUND(AVG(e.salary), 2) AS avg_salary\nFROM employees e\nJOIN departments d ON e.dept_id = d.id\n-- add GROUP BY, HAVING, ORDER BY here\n",
+   optimal:"SELECT d.dept_name, ROUND(AVG(e.salary), 2) AS avg_salary\nFROM employees e\nJOIN departments d ON e.dept_id = d.id\nGROUP BY d.dept_name\nHAVING AVG(e.salary) > 70000\nORDER BY avg_salary DESC;",
+   testCases:[{input:'query output rows',expected:'Engineering | 90000.00, Marketing | 72500.00'}]},
+
+  {id:'s2',title:'Second Highest Salary',diff:'sql',time:25,category:'SQL Subquery',tags:['Subquery','LIMIT','NULL handling'],
+   desc:'Find the second highest salary from the <code>employees</code> table. If there is no second highest salary, the query should return <code>NULL</code>.',
+   examples:[{i:'salaries: 100000, 200000, 300000',o:'200000'},{i:'salaries: 100000 (only one)',o:'NULL'}],
+   constraints:['Return NULL when no second highest exists','Wrap in outer SELECT to guarantee NULL return'],
+   hints:['Find the MAX salary that is strictly less than the overall MAX salary.','Wrap your query: SELECT (SELECT MAX(salary) FROM employees WHERE salary < (SELECT MAX(salary) FROM employees)) AS SecondHighestSalary'],
+   schemas:[{name:'employees',cols:[{col:'id',type:'INT PRIMARY KEY'},{col:'name',type:'VARCHAR(100)'},{col:'salary',type:'INT'}]}],
+   sampleData:{employees:[['1','Alice','100000'],['2','Bob','200000'],['3','Carol','300000']]},
+   expectedOutput:[['200000']],expectedCols:['SecondHighestSalary'],
+   starter:'SELECT\n    \nAS SecondHighestSalary;',
+   optimal:"SELECT MAX(salary) AS SecondHighestSalary\nFROM employees\nWHERE salary < (SELECT MAX(salary) FROM employees);",
+   testCases:[{input:'query result',expected:'200000'}]},
+
+  {id:'s3',title:'Duplicate Emails',diff:'sql',time:15,category:'SQL Aggregation',tags:['GROUP BY','HAVING','Duplicates'],
+   desc:'Find all email addresses in the <code>users</code> table that appear more than once. Return each duplicate email exactly once, ordered alphabetically.',
+   examples:[{i:"emails: alice@x.com, bob@x.com, alice@x.com, carol@x.com",o:'alice@x.com'}],
+   constraints:['Return each email only once','ORDER BY email ASC'],
+   hints:['GROUP BY email, then use COUNT(*) to count how many times each appears.','HAVING COUNT(*) > 1 filters to only the groups (emails) that appear more than once.'],
+   schemas:[{name:'users',cols:[{col:'id',type:'INT PRIMARY KEY'},{col:'email',type:'VARCHAR(100)'}]}],
+   sampleData:{users:[['1','alice@example.com'],['2','bob@example.com'],['3','alice@example.com'],['4','carol@example.com'],['5','bob@example.com']]},
+   expectedOutput:[['alice@example.com'],['bob@example.com']],expectedCols:['email'],
+   starter:'SELECT email\nFROM users\n-- GROUP BY and HAVING here\n',
+   optimal:"SELECT email\nFROM users\nGROUP BY email\nHAVING COUNT(*) > 1\nORDER BY email ASC;",
+   testCases:[{input:'query rows',expected:'alice@example.com, bob@example.com'}]},
+
+  {id:'s4',title:'Employees Without Managers',diff:'sql',time:20,category:'SQL Joins',tags:['LEFT JOIN','NULL','Self Join'],
+   desc:'Find all employees who have no manager (their <code>manager_id</code> is NULL). Return their <code>id</code> and <code>name</code> ordered by id.',
+   examples:[{i:'See Schema tab',o:'id | name\n1  | Alice (CEO)'}],
+   constraints:['Return employees with manager_id IS NULL','ORDER BY id ASC'],
+   hints:['The simplest approach: WHERE manager_id IS NULL filters directly.','Alternatively, use a LEFT JOIN of employees onto itself (e.manager_id = m.id) and filter WHERE m.id IS NULL.'],
+   schemas:[{name:'employees',cols:[{col:'id',type:'INT PRIMARY KEY'},{col:'name',type:'VARCHAR(100)'},{col:'manager_id',type:'INT (nullable)'}]}],
+   sampleData:{employees:[['1','Alice (CEO)','NULL'],['2','Bob','1'],['3','Carol','1'],['4','Dave','2']]},
+   expectedOutput:[['1','Alice (CEO)']],expectedCols:['id','name'],
+   starter:'SELECT id, name\nFROM employees\n-- filter condition here\n',
+   optimal:"SELECT id, name\nFROM employees\nWHERE manager_id IS NULL\nORDER BY id ASC;",
+   testCases:[{input:'query result',expected:'1 | Alice (CEO)'}]},
+
+  {id:'s5',title:'Monthly Revenue Report',diff:'sql',time:30,category:'SQL Aggregation',tags:['DATE functions','GROUP BY','Aggregation'],
+   desc:'From the <code>orders</code> table, calculate total revenue per month. Return the month as YYYY-MM, the count of orders, and total revenue rounded to 2 decimal places. Order by month ascending.',
+   examples:[{i:'See Schema tab',o:'month   | order_count | total_revenue\n2024-01 | 3           | 450.00\n2024-02 | 2           | 300.00'}],
+   constraints:["Format month with DATE_FORMAT(order_date, '%Y-%m')","ORDER BY month ASC",'ROUND revenue to 2 decimals'],
+   hints:["Use DATE_FORMAT(order_date, '%Y-%m') to extract year-month as a string.",'GROUP BY that formatted month string. Use COUNT(*) for orders and SUM(amount) for revenue.'],
+   schemas:[{name:'orders',cols:[{col:'id',type:'INT PRIMARY KEY'},{col:'customer_id',type:'INT'},{col:'amount',type:'DECIMAL(10,2)'},{col:'order_date',type:'DATE'}]}],
+   sampleData:{orders:[['1','101','150.00','2024-01-05'],['2','102','200.00','2024-01-12'],['3','103','100.00','2024-01-28'],['4','101','180.00','2024-02-03'],['5','104','120.00','2024-02-20']]},
+   expectedOutput:[['2024-01','3','450.00'],['2024-02','2','300.00']],expectedCols:['month','order_count','total_revenue'],
+   starter:"SELECT\n    DATE_FORMAT(order_date, '%Y-%m') AS month,\n    COUNT(*) AS order_count,\n    ROUND(SUM(amount), 2) AS total_revenue\nFROM orders\n-- GROUP BY and ORDER BY here\n",
+   optimal:"SELECT\n    DATE_FORMAT(order_date, '%Y-%m') AS month,\n    COUNT(*) AS order_count,\n    ROUND(SUM(amount), 2) AS total_revenue\nFROM orders\nGROUP BY month\nORDER BY month ASC;",
+   testCases:[{input:'query rows',expected:'2024-01 | 3 | 450.00, 2024-02 | 2 | 300.00'}]},
+]};
+
+const REINFORCE_MAP={
+  'Hash Table':['e1','e4','m4'],
+  'Stack':['e2'],
+  'Array':['e3','e4','m5'],
+  'Sliding Window':['m1'],
+  'Two Pointers':['m2','m3'],
+  'Prefix Sum':['m5'],
+  'SQL Aggregation':['s1','s3','s5'],
+  'SQL Subquery':['s2'],
+  'SQL Joins':['s4'],
+};
+
+/* ══ STATE ══ */
+let S={
+  solved:+localStorage.getItem('cf4_solved')||0,
+  streak:+localStorage.getItem('cf4_streak')||0,
+  attempts:+localStorage.getItem('cf4_attempts')||0,
+  proven:+localStorage.getItem('cf4_proven')||0,
+  day:+localStorage.getItem('cf4_day')||1,
+  weak:JSON.parse(localStorage.getItem('cf4_weak')||'[]'),
+  prob:null,timerInt:null,timeLeft:0,
+  mode:'normal',retryData:null,gaveUp:false,lastDiff:'easy',hintShown:0,
+};
+function save(){
+  ['solved','streak','attempts','proven','day'].forEach(k=>localStorage.setItem('cf4_'+k,S[k]));
+  localStorage.setItem('cf4_weak',JSON.stringify(S.weak));
+}
+
+/* ══ CodeMirror setup ══ */
+let CM = null;
+
+/* ── Python linter ──
+   Checks bracket balance, missing colons after block keywords,
+   obvious JS-ism operators, and bad indentation. */
+function lintPython(text){
+  const errors = [];
+  const lines = text.split('\n');
+
+  // Track bracket/paren/brace balance
+  const opens = {'{':'}', '(':')', '[':']'};
+  const closes = new Set(['}',')',']']);
+  const stack = [];  // {ch, line, col}
+
+  // Keywords that require a colon at end of statement
+  const blockKw = /^\s*(def|class|if|elif|else|for|while|with|try|except|finally|async\s+def|async\s+for|async\s+with)\b/;
+
+  lines.forEach((raw, li) => {
+    // Strip string literals and comments for bracket analysis
+    let stripped = '';
+    let inStr = null, escape = false;
+    for(let ci = 0; ci < raw.length; ci++){
+      const ch = raw[ci];
+      if(escape){ escape=false; stripped+=' '; continue; }
+      if(ch === '\\' && inStr){ escape=true; stripped+=' '; continue; }
+      if(inStr){
+        if(ch === inStr) inStr = null;
+        stripped += ' ';
+      } else {
+        if(ch === '#') break;  // comment
+        if(ch === '"' || ch === "'") { inStr=ch; stripped+=' '; }
+        else stripped += ch;
+      }
+    }
+
+    // Bracket balance
+    for(let ci = 0; ci < stripped.length; ci++){
+      const ch = stripped[ci];
+      if(opens[ch]) { stack.push({ch, line:li, col:ci}); }
+      else if(closes.has(ch)){
+        if(stack.length === 0){
+          errors.push({ from: CodeMirror.Pos(li, ci), to: CodeMirror.Pos(li, ci+1),
+            message: `Unexpected '${ch}' — no matching opening bracket`, severity:'error' });
+        } else {
+          const top = stack[stack.length-1];
+          if(opens[top.ch] === ch) stack.pop();
+          else {
+            errors.push({ from: CodeMirror.Pos(li, ci), to: CodeMirror.Pos(li, ci+1),
+              message: `Mismatched bracket: expected '${opens[top.ch]}' but found '${ch}'`, severity:'error' });
+            stack.pop();
+          }
+        }
+      }
+    }
+
+    // Missing colon after block keyword
+    const trimmed = raw.trimEnd();
+    // Strip inline comment before colon check so "if x:  # note" and "else: return y" don't false-fire
+    const trimmedNoComment = trimmed.replace(/#.*$/, '').trimEnd();
+    if(blockKw.test(trimmed) && trimmedNoComment !== '' && !trimmedNoComment.includes(':') && !trimmed.endsWith('\\') && !trimmed.endsWith(',') && !trimmed.endsWith('(')){
+      errors.push({ from: CodeMirror.Pos(li, trimmed.length-1), to: CodeMirror.Pos(li, trimmed.length),
+        message: `Missing colon ':' — block statements (${trimmed.trim().split(/\s/)[0]}, if, for, etc.) must end with ':'`, severity:'error' });
+    }
+
+    // JS-ism: === or !==
+    const jsEq = stripped.indexOf('===');
+    if(jsEq !== -1)
+      errors.push({ from: CodeMirror.Pos(li, jsEq), to: CodeMirror.Pos(li, jsEq+3),
+        message: `'===' is JavaScript syntax — Python uses '==' for equality`, severity:'error' });
+    const jsNeq = stripped.indexOf('!==');
+    if(jsNeq !== -1)
+      errors.push({ from: CodeMirror.Pos(li, jsNeq), to: CodeMirror.Pos(li, jsNeq+3),
+        message: `'!==' is JavaScript syntax — Python uses '!=' for inequality`, severity:'error' });
+
+    // console.log (JS habit)
+    const jsLog = raw.indexOf('console.log');
+    if(jsLog !== -1)
+      errors.push({ from: CodeMirror.Pos(li, jsLog), to: CodeMirror.Pos(li, jsLog+11),
+        message: `'console.log' is JavaScript — use 'print()' in Python`, severity:'warning' });
+
+    // var / let / const
+    const jsVar = raw.match(/^\s*(var|let|const)\s+/);
+    if(jsVar)
+      errors.push({ from: CodeMirror.Pos(li, raw.indexOf(jsVar[1])), to: CodeMirror.Pos(li, raw.indexOf(jsVar[1])+jsVar[1].length),
+        message: `'${jsVar[1]}' is JavaScript — Python variables don't need a keyword, just write: name = value`, severity:'error' });
+  });
+
+  // Unclosed brackets
+  stack.forEach(({ch, line, col}) => {
+    errors.push({ from: CodeMirror.Pos(line, col), to: CodeMirror.Pos(line, col+1),
+      message: `Unclosed '${ch}' — missing '${opens[ch]}' to close this`, severity:'error' });
+  });
+
+  return errors;
+}
+
+/* ── SQL linter ──
+   Checks for unmatched quotes, missing FROM, missing SELECT,
+   and other common beginner mistakes. */
+function lintSQL(text){
+  const errors = [];
+  const lines = text.split('\n');
+  const upper = text.toUpperCase();
+
+  // Unmatched single quotes
+  lines.forEach((raw, li) => {
+    let inStr = false;
+    for(let ci = 0; ci < raw.length; ci++){
+      if(raw[ci] === "'" && (ci===0 || raw[ci-1] !== '\\')){
+        inStr = !inStr;
+      }
+      if(raw[ci] === '-' && raw[ci+1] === '-') break; // comment
+    }
+    if(inStr)
+      errors.push({ from: CodeMirror.Pos(li, raw.lastIndexOf("'")), to: CodeMirror.Pos(li, raw.length),
+        message: `Unclosed string — missing closing single quote '`, severity:'error' });
+  });
+
+  // Must have SELECT
+  if(!upper.includes('SELECT'))
+    errors.push({ from: CodeMirror.Pos(0,0), to: CodeMirror.Pos(0,1),
+      message: `Missing SELECT — every query must start with SELECT`, severity:'warning' });
+
+  // Must have FROM (unless it's a pure SELECT 1 style)
+  if(upper.includes('SELECT') && !upper.includes('FROM') && !upper.match(/SELECT\s+[\d'"]/))
+    errors.push({ from: CodeMirror.Pos(0,0), to: CodeMirror.Pos(0,1),
+      message: `Missing FROM — specify which table to query`, severity:'warning' });
+
+  // HAVING without GROUP BY
+  if(upper.includes('HAVING') && !upper.includes('GROUP BY'))
+    errors.push({ from: CodeMirror.Pos(0,0), to: CodeMirror.Pos(0,1),
+      message: `HAVING without GROUP BY — HAVING filters groups, so GROUP BY is required`, severity:'warning' });
+
+  // WHERE using aggregate function
+  const whereAgg = text.match(/WHERE\s+.*(COUNT|SUM|AVG|MAX|MIN)\s*\(/i);
+  if(whereAgg){
+    const li = lines.findIndex(l => /WHERE\s+.*(COUNT|SUM|AVG|MAX|MIN)\s*\(/i.test(l));
+    if(li >= 0)
+      errors.push({ from: CodeMirror.Pos(li, 0), to: CodeMirror.Pos(li, lines[li].length),
+        message: `Can't use aggregate (COUNT, SUM, etc.) in WHERE — use HAVING instead`, severity:'error' });
+  }
+
+  // == instead of = in SQL
+  lines.forEach((raw, li) => {
+    const idx = raw.indexOf('==');
+    if(idx !== -1 && !raw.trimStart().startsWith('--'))
+      errors.push({ from: CodeMirror.Pos(li, idx), to: CodeMirror.Pos(li, idx+2),
+        message: `'==' is not valid SQL — use single '=' for comparison`, severity:'error' });
+  });
+
+  return errors;
+}
+
+/* Register helpers with CodeMirror */
+function registerLinters(){
+  if(typeof CodeMirror === 'undefined' || !CodeMirror.registerHelper) return;
+  CodeMirror.registerHelper('lint','python', lintPython);
+  CodeMirror.registerHelper('lint','text/x-sql', lintSQL);
+}
+
+/* Update the lint status bar */
+function updateLintStatus(errors){
+  const bar = document.getElementById('lint-status');
+  if(!bar) return;
+  const errs  = errors.filter(e=>e.severity==='error');
+  const warns = errors.filter(e=>e.severity==='warning');
+  if(errs.length===0 && warns.length===0){
+    bar.className='lint-status ok';
+    bar.innerHTML='No issues detected';
+  } else if(errs.length>0){
+    bar.className='lint-status has-error';
+    bar.innerHTML=`<span class="lint-error-dot"></span>${errs.length} error${errs.length>1?'s':''}`+
+      (warns.length>0?` &nbsp;·&nbsp; <span class="lint-warn-dot"></span>${warns.length} warning${warns.length>1?'s':''}`:'');
+  } else {
+    bar.className='lint-status has-warn';
+    bar.innerHTML=`<span class="lint-warn-dot"></span>${warns.length} warning${warns.length>1?'s':''}`;
+  }
+}
+
+function initCM(value, cmMode){
+  const cmModeStr = cmMode === 'sql' ? 'text/x-sql' : 'python';
+  const wrap = document.getElementById('cm-wrap');
+
+  // Register linters (safe to call multiple times)
+  registerLinters();
+
+  // Destroy old instance cleanly before wiping the DOM
+  if(CM){
+    try { CM.toTextArea(); } catch(e){}
+    CM = null;
+  }
+
+  wrap.innerHTML = '';
+  const ta = document.createElement('textarea');
+  ta.value = value;
+  wrap.appendChild(ta);
+
+  CM = CodeMirror.fromTextArea(ta, {
+    mode: cmModeStr,
+    theme: 'codeforge',
+    lineNumbers: true,
+    lineWrapping: false,
+    indentUnit: 4,
+    tabSize: 4,
+    indentWithTabs: false,
+    autoCloseBrackets: true,
+    matchBrackets: true,
+    styleActiveLine: true,
+    gutters: ['CodeMirror-linenumbers','CodeMirror-lint-markers'],
+    lint: { getAnnotations: cmModeStr === 'text/x-sql' ? lintSQL : lintPython, async: false },
+    extraKeys: {
+      'Tab':    cm => cm.execCommand('insertSoftTab'),
+      'Ctrl-/': cm => cm.toggleComment(),
+      'Cmd-/':  cm => cm.toggleComment(),
+    }
+  });
+
+  CM.setValue(value);
+  CM.on('cursorActivity', updateCursorPos);
+  CM.on('change', ()=>{
+    setTimeout(()=>{
+      updateCursorPos();
+      // Collect current lint annotations for status bar
+      const linter = cmModeStr === 'text/x-sql' ? lintSQL : lintPython;
+      const errs = linter(CM.getValue());
+      updateLintStatus(errs);
+    }, 150);
+  });
+  CM.refresh();
+  setTimeout(()=>{
+    CM.refresh();
+    CM.focus();
+    updateCursorPos();
+    updateLintStatus([]); // clear on fresh load
+  }, 60);
+}
+
+function getCMValue(){ return CM ? CM.getValue() : ''; }
+
+function updateCursorPos(){
+  if(!CM)return;
+  const cur = CM.getCursor();
+  document.getElementById('cursor-pos').textContent = `Ln ${cur.line+1}, Col ${cur.ch+1}`;
+}
+
+/* ══ DASHBOARD ══ */
+function refreshDash(){
+  document.getElementById('h-streak').textContent=S.streak;
+  document.getElementById('h-solved').textContent=S.solved;
+  document.getElementById('h-day').textContent=S.day;
+  const acc=S.attempts>0?Math.round(S.solved/S.attempts*100)+'%':'—';
+  document.getElementById('h-acc').textContent=acc;
+  document.getElementById('d-solved').textContent=S.solved;
+  document.getElementById('d-streak').textContent=S.streak;
+  document.getElementById('d-acc').textContent=acc;
+  document.getElementById('d-proven').textContent=S.proven;
+  const pct=Math.min(100,Math.round(S.day/30*100));
+  document.getElementById('d-pct').textContent=pct+'%';
+  document.getElementById('d-bar').style.width=pct+'%';
+  const all=[...PROBLEMS.easy,...PROBLEMS.medium,...PROBLEMS.sql];
+  const dp=all[S.day%all.length];
+  document.getElementById('d-tag').textContent=dp.category;
+  document.getElementById('d-title').textContent=dp.title;
+  document.getElementById('d-meta').textContent=dp.diff.toUpperCase()+' · '+dp.tags.join(', ')+' · '+dp.time+' min';
+  const wb=document.getElementById('d-weak');
+  if(S.weak.length===0){
+    wb.innerHTML='<span style="font-size:12px;color:var(--text3)">Solve problems and your weak spots appear here.</span>';
+  } else {
+    wb.innerHTML='<p style="font-size:11px;color:var(--text3);margin-bottom:7px">Topics to reinforce:</p>'+S.weak.map(t=>`<span class="tag hot">${t}</span>`).join('');
+  }
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s-'+id).classList.add('active');
+  if(id==='int' && CM) setTimeout(()=>{ CM.refresh(); CM.focus(); },60);
+}
+
+function goBack(){ clearTimer(); closeTests(); showScreen('dash'); refreshDash(); }
+function startDaily(){ const all=[...PROBLEMS.easy,...PROBLEMS.medium,...PROBLEMS.sql]; startProb(all[S.day%all.length],'normal'); }
+function startDiff(d){ const pool=PROBLEMS[d]; startProb(pool[Math.floor(Math.random()*pool.length)],'normal'); }
+
+/* ══ TABS ══ */
+function switchTab(name){
+  const tabEl = document.getElementById('tab-'+name);
+  const paneEl = document.getElementById('pane-'+name);
+  if(!tabEl || !paneEl) return;
+  // don't switch to a tab that is hidden
+  if(tabEl.dataset.hidden === '1') return;
+  document.querySelectorAll('.ltab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.left-pane').forEach(p=>p.classList.remove('active'));
+  tabEl.classList.add('active');
+  paneEl.classList.add('active');
+}
+
+function showTab(name){
+  const el = document.getElementById('tab-'+name);
+  if(!el) return;
+  el.style.display = '';
+  el.dataset.hidden = '0';
+}
+function hideTab(name){
+  const el = document.getElementById('tab-'+name);
+  if(!el) return;
+  el.style.display = 'none';
+  el.dataset.hidden = '1';
+}
+
+/* ══ START PROBLEM ══ */
+function startProb(prob, mode, retryData=null){
+  S.prob=prob; S.mode=mode; S.retryData=retryData; S.gaveUp=false; S.hintShown=0; S.lastDiff=prob.diff;
+  closeTests();
+
+  const isSQL = prob.diff === 'sql';
+  const isRetry = mode === 'retry';
+  const isReinforce = mode === 'reinforce';
+
+  // Header badges
+  document.getElementById('i-title').textContent = prob.title;
+  const b = document.getElementById('i-badge');
+  b.textContent = isSQL ? 'SQL' : prob.diff.charAt(0).toUpperCase()+prob.diff.slice(1);
+  b.className = 'badge '+(isSQL?'sql':prob.diff);
+  const mb = document.getElementById('i-mode-badge');
+  if(isRetry){   mb.textContent='Retry';     mb.className='badge retry';     mb.style.display=''; }
+  else if(isReinforce){ mb.textContent='Reinforce'; mb.className='badge reinforce'; mb.style.display=''; }
+  else { mb.style.display='none'; }
+
+  // Mode pill
+  const mp = document.getElementById('mode-pill');
+  const ml = document.getElementById('mode-label');
+  if(isRetry)     { mp.className='mode-pill retry';     mp.textContent='Retry Mode';     ml.textContent='Reference is open on the left'; }
+  else if(isReinforce){ mp.className='mode-pill reinforce'; mp.textContent='Reinforce';      ml.textContent='Same pattern — prove you can apply it'; }
+  else if(isSQL)  { mp.className='mode-pill sql';       mp.textContent='SQL Mode';       ml.textContent=''; }
+  else            { mp.className='mode-pill normal';    mp.textContent='Normal';         ml.textContent=''; }
+
+  // Language label + footer hint
+  document.getElementById('lang-label').textContent = isSQL ? 'SQL' : 'Python 3';
+  document.getElementById('footer-hint').textContent = isSQL
+    ? 'SQL: SELECT · FROM · WHERE · GROUP BY · HAVING · ORDER BY · JOIN'
+    : 'Python: navigate with arrow keys, Ctrl+/ to comment, Tab for indent';
+
+  // ── Tab visibility — schema is inline in Problem pane, only ref tab toggles ──
+  hideTab('ref');
+  showTab('prob');
+  showTab('hints');
+  if(isRetry) showTab('ref');
+
+  // ── Populate content ──
+  if(isRetry && retryData){
+    // Populate reference pane BEFORE switching to it
+    document.getElementById('ref-insight').innerHTML  = (retryData.keyInsight  || 'Study the optimal solution below.').replace(/\n/g,'<br>').replace(/`([^`]+)`/g,'<code>$1</code>');
+    document.getElementById('ref-approach').innerHTML = (retryData.approach    || '').replace(/\n/g,'<br>').replace(/`([^`]+)`/g,'<code>$1</code>');
+    document.getElementById('ref-code').textContent   = prob.optimal;
+    switchTab('ref');
+  } else {
+    // Populate problem pane
+    document.getElementById('i-desc').innerHTML       = prob.desc;
+    document.getElementById('i-examples').innerHTML   = prob.examples.map((e,i)=>`<div class="ex-box"><div class="ex-lbl">Example ${i+1}</div>Input: ${e.i}<br>Output: ${e.o}${e.e?'<br><span style="color:var(--text2);font-size:11px">'+e.e+'</span>':''}</div>`).join('');
+    document.getElementById('i-constraints').innerHTML= prob.constraints.map(c=>`<li>${c}</li>`).join('');
+    document.getElementById('i-tags').innerHTML       = prob.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+    // Show or hide inline schema section
+    const schemaBlock = document.getElementById('i-schema-inline');
+    if(isSQL){
+      populateSchemaInline(prob);
+      schemaBlock.style.display = '';
+    } else {
+      schemaBlock.style.display = 'none';
+    }
+    switchTab('prob');
+  }
+
+  // Reset hints
+  document.getElementById('h1box').classList.remove('show'); document.getElementById('h1box').textContent='';
+  document.getElementById('h2box').classList.remove('show'); document.getElementById('h2box').textContent='';
+  document.getElementById('h1btn').style.display=''; document.getElementById('h2btn').style.display='';
+
+  // Timer
+  S.timeLeft = prob.time * 60;
+  updateTimerDisplay();
+  clearTimer();
+  S.timerInt = setInterval(()=>{ S.timeLeft--; updateTimerDisplay(); if(S.timeLeft<=0){ clearTimer(); timeUp(); } }, 1000);
+
+  // Show screen FIRST so the container has real dimensions
+  showScreen('int');
+
+  // Init CodeMirror AFTER screen is visible so it can measure the container
+  setTimeout(()=>{ initCM(prob.starter || '', isSQL ? 'sql' : 'python'); }, 40);
+}
+
+function populateSchemaInline(prob){
+  // Table schemas
+  let schemasHtml = '';
+  prob.schemas.forEach(t => {
+    schemasHtml += `<p style="font-size:11px;font-weight:700;color:var(--teal);margin-bottom:5px;font-family:var(--mono)">${t.name}</p>`;
+    schemasHtml += `<table class="schema-table"><thead><tr><th>Column</th><th>Type</th></tr></thead><tbody>`;
+    schemasHtml += t.cols.map(c=>`<tr><td>${c.col}</td><td>${c.type}</td></tr>`).join('');
+    schemasHtml += `</tbody></table><br>`;
+  });
+  document.getElementById('i-schemas-inline').innerHTML = schemasHtml;
+
+  // Sample data
+  let dataHtml = '';
+  Object.keys(prob.sampleData).forEach(tname => {
+    const rows = prob.sampleData[tname];
+    const sch  = prob.schemas.find(s => s.name === tname);
+    if(!sch) return;
+    dataHtml += `<p style="font-size:11px;font-weight:700;color:var(--teal);margin-bottom:4px;font-family:var(--mono)">${tname}</p>`;
+    dataHtml += `<div class="sample-data"><table><thead><tr>${sch.cols.map(c=>`<th>${c.col}</th>`).join('')}</tr></thead><tbody>`;
+    dataHtml += rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('');
+    dataHtml += `</tbody></table></div>`;
+  });
+  document.getElementById('i-sampledata-inline').innerHTML = dataHtml;
+
+  // Expected output
+  document.getElementById('i-expected-inline').innerHTML =
+    `<div class="sample-data"><table><thead><tr>${prob.expectedCols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${prob.expectedOutput.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+
+
+/* ══ TIMER + HINTS ══ */
+function clearTimer(){ clearInterval(S.timerInt); }
+function updateTimerDisplay(){
+  const m=Math.floor(S.timeLeft/60), s=S.timeLeft%60;
+  const el=document.getElementById('i-timer');
+  el.textContent=m+':'+(s<10?'0':'')+s;
+  el.className='timer'+(S.timeLeft<120?' danger':S.timeLeft<300?' warn':'');
+}
+function timeUp(){ giveUp(); }
+function showHint(n){
+  const h=S.prob.hints[n-1]; if(!h)return;
+  const box=document.getElementById('h'+n+'box');
+  box.textContent='Hint '+n+': '+h; box.classList.add('show');
+  document.getElementById('h'+n+'btn').style.display='none';
+  S.hintShown=Math.max(S.hintShown,n);
+}
+function giveUp(){
+  if(!requireApiKey()) return;
+  clearTimer(); S.gaveUp=true; S.attempts++;
+  S.prob.tags.forEach(t=>{ if(!S.weak.includes(t)) S.weak.push(t); });
+  if(S.weak.length>6) S.weak=S.weak.slice(-6);
+  save();
+  callAI(false, getCMValue(), S.prob, 0);
+}
+function submitSol(){
+  if(!requireApiKey()) return;
+  clearTimer();
+  const code=getCMValue().trim();
+  if(!code || code===(S.prob.starter||'').trim()){
+    alert('Write a solution before submitting!');
+    S.timerInt=setInterval(()=>{ S.timeLeft--; updateTimerDisplay(); if(S.timeLeft<=0){clearTimer();timeUp();} },1000);
+    return;
+  }
+  S.attempts++;
+  callAI(true, code, S.prob, (S.prob.time*60)-S.timeLeft);
+}
+
+/* ══ RUN TESTS ══ */
+function closeTests(){
+  document.getElementById('test-panel').classList.remove('show');
+  document.getElementById('test-cases').innerHTML='';
+  document.getElementById('test-summary').style.display='none';
+  if(CM) setTimeout(()=>CM.refresh(),30);
+}
+
+async function runTests(){
+  if(!requireApiKey()) return;
+  const code=getCMValue().trim();
+  if(!code){ alert('Write some code first!'); return; }
+  const btn=document.getElementById('run-btn');
+  btn.disabled=true; btn.textContent='Running...';
+  document.getElementById('test-panel').classList.add('show');
+  if(CM) setTimeout(()=>CM.refresh(),30);
+  const prob=S.prob;
+  const isSQL=prob.diff==='sql';
+  const cases=prob.testCases||[];
+
+  document.getElementById('test-cases').innerHTML=cases.map((tc,i)=>`
+    <div class="tc" id="tc-${i}">
+      <div class="tc-dot pending"></div>
+      <div class="tc-body">
+        <div class="tc-title" style="color:var(--text2)">Test ${i+1} — Running...</div>
+        <div class="tc-detail"><span class="lbl">Expected:</span> ${tc.expected}</div>
+      </div>
+    </div>`).join('');
+  document.getElementById('test-summary').style.display='none';
+
+  const sys='You are a precise code test runner. Simulate execution of the provided code against each test case. Return ONLY valid JSON, no markdown, no extra text.';
+
+  const prompt = isSQL
+    ? `SQL Problem: "${prob.title}"
+Student's query:
+${code}
+
+Schema: ${JSON.stringify(prob.schemas)}
+Sample data: ${JSON.stringify(prob.sampleData)}
+Expected output: columns=${JSON.stringify(prob.expectedCols)}, rows=${JSON.stringify(prob.expectedOutput)}
+
+Simulate running the SQL on the sample data. Evaluate whether the student's query produces the correct output.
+
+Return JSON: {"results":[{"input":"sample data","expected":"${prob.expectedOutput.map(r=>r.join(' | ')).join(', ')}","actual":"what the query returns or error","passed":true/false,"note":"explanation if failed"}]}`
+    : `Python problem: "${prob.title}"
+Student's code:
+${code}
+
+Test cases:
+${cases.map((tc,i)=>`${i+1}. Evaluate: ${tc.input}\n   Expected: ${tc.expected}`).join('\n')}
+
+IMPORTANT: Only look at WHAT the student wrote, not what the optimal solution is. Execute only their code logic against each test case. Be lenient with formatting (e.g. [0,1] matches [0, 1]).
+
+Return JSON: {"results":[{"input":"expression","expected":"expected","actual":"actual output or error message","passed":true/false,"note":"brief explanation if failed"}]}`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':getApiKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:800,system:sys,messages:[{role:'user',content:prompt}]})});
+    if(!res.ok){
+      const errData=await res.json().catch(()=>({}));
+      if(res.status===401){ document.getElementById('test-cases').innerHTML=`<div class="tc fail"><div class="tc-body"><div class="tc-detail" style="color:var(--red)">Invalid API key — click <strong>API Key</strong> in the header to update it.</div></div></div>`; }
+      else { document.getElementById('test-cases').innerHTML=`<div class="tc fail"><div class="tc-body"><div class="tc-detail" style="color:var(--red)">API error ${res.status}: ${errData.error?.message||'Could not reach the AI service. Check your connection and try again.'}</div></div></div>`; }
+      btn.disabled=false; btn.textContent='▶ Run Tests';
+      if(CM) setTimeout(()=>CM.refresh(),30);
+      return;
+    }
+    const data=await res.json();
+    const txt=data.content.map(b=>b.text||'').join('').replace(/```json|```/g,'').trim();
+    const r=JSON.parse(txt);
+    const results=r.results||[];
+    let passed=0;
+    results.forEach((res,i)=>{
+      const row=document.getElementById('tc-'+i); if(!row)return;
+      const ok=res.passed; if(ok)passed++;
+      row.className='tc '+(ok?'pass':'fail');
+      row.innerHTML=`
+        <div class="tc-dot ${ok?'pass':'fail'}">${ok?'✓':'✗'}</div>
+        <div class="tc-body">
+          <div class="tc-title">Test ${i+1} — ${ok?'Passed':'Failed'}</div>
+          <div class="tc-detail">
+            <span class="lbl">Input: </span>${res.input||''}<br>
+            <span class="lbl">Expected: </span>${res.expected||''}<br>
+            <span class="lbl">Actual: </span><span class="${ok?'actual-pass':'actual-fail'}">${res.actual||''}</span>
+            ${res.note&&!ok?`<br><span class="lbl">Note: </span>${res.note}`:''}
+          </div>
+        </div>`;
+    });
+    const sum=document.getElementById('test-summary');
+    sum.style.display='block';
+    const total=results.length;
+    if(passed===total){ sum.className='test-summary ok'; sum.textContent=`✓ All ${total} tests passed — looking good! Hit Submit when ready.`; }
+    else if(passed===0){ sum.className='test-summary bad'; sum.textContent=`✗ 0 / ${total} tests passed — review your logic.`; }
+    else { sum.className='test-summary partial'; sum.textContent=`⚠ ${passed} / ${total} tests passed — some edge cases failing.`; }
+  }catch(err){
+    document.getElementById('test-cases').innerHTML=`<div class="tc fail"><div class="tc-body"><div class="tc-detail" style="color:var(--red)">Could not reach the AI service — check your internet connection, verify your API key, and try again.</div></div></div>`;
+  }
+  btn.disabled=false; btn.textContent='▶ Run Tests';
+  if(CM) setTimeout(()=>CM.refresh(),30);
+}
+
+/* ══ AI FEEDBACK ══ */
+async function callAI(attempted, code, prob, taken){
+  showLoader(attempted ? 'Analyzing your solution...' : 'Building your lesson plan...');
+  showScreen('fb');
+  const isSQL = prob.diff==='sql';
+
+  // ENTRY-LEVEL FOCUSED system prompt
+  const sys = `You are CodeForge, a patient coding interview coach for entry-level candidates with 0-1 years of experience. Your teaching philosophy:
+1. ALWAYS start with the naive/brute-force solution before any optimized approach
+2. Explain complexity in plain English, not just O() notation alone
+3. Use simple variable names and short code — avoid clever one-liners
+4. Never assume knowledge of advanced algorithms — build from loops and conditionals up
+5. When something fails, focus on the THINKING PROCESS, not just the answer
+6. Celebrate progress — entry-level candidates need encouragement
+Return ONLY valid JSON, no markdown, no backticks.`;
+
+  let prompt;
+  if(!attempted || S.gaveUp){
+    if(isSQL){
+      prompt=`Entry-level student gave up on SQL: "${prob.title}"
+Their attempt: ${code||'(blank)'}
+Optimal query: ${prob.optimal}
+Weak areas tracked: ${S.weak.join(', ')||'none yet'}
+
+Teach them from scratch. Return JSON:
+{
+  "passed": false,
+  "summary": "2-3 sentence warm, empathetic response",
+  "whatWentWrong": "what specific SQL concept was the blocker — be concrete",
+  "keyInsight": "the single most important thing to understand for this SQL pattern (1-2 sentences)",
+  "approach": "step-by-step: how to think about writing this query from scratch. Start with: what do I need to SELECT? then FROM which table? then do I need a JOIN? then filter with WHERE or HAVING? (3-5 numbered steps in plain English)",
+  "optimalWalkthrough": "go through each clause of the optimal query and explain what it does and WHY in plain English",
+  "practiceAdvice": "what specific SQL skill to practice next (e.g. 'practice writing GROUP BY queries with COUNT' not 'study SQL')",
+  "tc": "N/A",
+  "sc": "N/A"
+}`;
+    } else {
+      prompt=`Entry-level student gave up on: "${prob.title}" (${prob.diff})
+Their attempt: ${code||'(blank)'}
+Optimal solution: ${prob.optimal}
+Weak areas tracked: ${S.weak.join(', ')||'none yet'}
+
+Teach them from scratch. Return JSON:
+{
+  "passed": false,
+  "summary": "2-3 sentence warm, empathetic response",
+  "whatWentWrong": "what specific concept or pattern was the blocker — be concrete, not vague",
+  "bruteForce": "describe the simple brute-force O(n²) or naive solution first, in plain English. What would a beginner reach for naturally?",
+  "keyInsight": "the single aha-moment that moves from brute-force to the better solution (1-2 sentences, name the pattern e.g. 'hash map', 'sliding window', 'two pointers')",
+  "approach": "step-by-step thinking process. Start from: what inputs do I have? what output do I need? what data structure helps? (3-5 numbered steps in simple language)",
+  "optimalWalkthrough": "walk through the optimal solution LINE BY LINE in plain English. Explain what each line does and why",
+  "practiceAdvice": "what to practice next — be specific (e.g. 'write 3 more hash map lookup problems' not 'study hash maps')",
+  "tc": "O(?)",
+  "sc": "O(?)"
+}`;
+    }
+  } else {
+    if(isSQL){
+      prompt=`Entry-level student submitted SQL for: "${prob.title}"
+Mode: ${S.mode} (retry=${S.mode==='retry'}, reinforce=${S.mode==='reinforce'})
+Time: ${Math.floor(taken/60)}m${taken%60}s of ${prob.time}min
+Their query: ${code}
+Optimal: ${prob.optimal}
+Schema: ${JSON.stringify(prob.schemas)}
+
+Evaluate. In retry/reinforce mode, be strict about whether they truly understood the pattern. Return JSON:
+{
+  "passed": true/false,
+  "score": 0-100,
+  "summary": "2-3 sentence honest assessment with encouragement",
+  "correctness": "is the SQL logic correct? right tables joined? right filter? right grouping?",
+  "efficiency": "any performance or readability improvements? (keep it beginner-friendly)",
+  "codeQuality": "SQL style: aliasing, formatting, clause order",
+  "improvements": "1-3 specific, concrete things to improve",
+  "keyTakeaway": "the most important thing they should remember from this problem",
+  "patternMastered": true/false,
+  "tc": "N/A", "sc": "N/A", "optTC": "N/A", "optSC": "N/A"
+}`;
+    } else {
+      prompt=`Entry-level student submitted Python for: "${prob.title}" (${prob.diff})
+Mode: ${S.mode}
+Time: ${Math.floor(taken/60)}m${taken%60}s of ${prob.time}min
+Hints used: ${S.hintShown}
+Their code:
+${code}
+Optimal:
+${prob.optimal}
+
+Evaluate from an entry-level perspective — correctness matters more than cleverness. In retry/reinforce mode, strictly check if they demonstrated understanding of the core pattern. Return JSON:
+{
+  "passed": true/false,
+  "score": 0-100 (weight correctness 60%, efficiency 25%, style 15%),
+  "summary": "2-3 sentence honest but encouraging assessment",
+  "correctness": "is the logic correct? any edge cases missed? (mention specific ones like empty input, negatives)",
+  "efficiency": "compare their complexity to optimal in plain English, e.g. 'Your solution checks every pair (O(n²)) — the hash map approach only needs one pass (O(n))'",
+  "codeQuality": "simple feedback on naming, readability, Pythonic style — keep it beginner-friendly",
+  "improvements": "1-3 specific improvements they could make to this exact code",
+  "keyTakeaway": "the single most important lesson from this problem for an entry-level dev",
+  "patternMastered": true/false,
+  "tc": "O(?)", "sc": "O(?)", "optTC": "O(?)", "optSC": "O(?)"
+}`;
+    }
+  }
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':getApiKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1400,system:sys,messages:[{role:'user',content:prompt}]})});
+    if(!res.ok){
+      hideLoader();
+      if(res.status===401){ document.getElementById('r-orb').className='result-orb learn'; document.getElementById('r-orb').textContent='!'; document.getElementById('r-title').textContent='Invalid API Key'; document.getElementById('r-sub').textContent='Click "API Key" in the header to enter a valid key.'; document.getElementById('r-metrics').innerHTML=''; document.getElementById('r-cards').innerHTML=codeCard(prob.optimal,prob.diff==='sql'); document.getElementById('r-actions').innerHTML=`<button class="act-btn secondary" onclick="showApiKeyModal()">Set API Key</button><button class="act-btn secondary" onclick="goBack()">← Dashboard</button>`; return; }
+      renderError(prob); return;
+    }
+    const data=await res.json();
+    const txt=data.content.map(b=>b.text||'').join('').replace(/```json|```/g,'').trim();
+    const r=JSON.parse(txt);
+    hideLoader();
+    renderFeedback(r, attempted, prob, taken);
+  }catch(e){
+    hideLoader();
+    renderError(prob);
+  }
+}
+
+/* ══ RENDER FEEDBACK ══ */
+function renderFeedback(r, attempted, prob, taken){
+  const passed=r.passed;
+  const isSQL=prob.diff==='sql';
+  const orb=document.getElementById('r-orb');
+
+  if(passed){
+    S.solved++; S.streak++; S.day=Math.min(30,S.day+1);
+    prob.tags.forEach(t=>{ const i=S.weak.indexOf(t); if(i>-1)S.weak.splice(i,1); });
+    if(S.mode==='retry'||S.mode==='reinforce') S.proven++;
+    orb.className='result-orb pass'; orb.textContent='✓';
+    document.getElementById('r-title').textContent=
+      S.mode==='retry'?'Retry Passed — Concept Locked In!':
+      S.mode==='reinforce'?'Pattern Reinforced!':'Solution Accepted!';
+  } else if(S.gaveUp){
+    prob.tags.forEach(t=>{ if(!S.weak.includes(t))S.weak.push(t); });
+    if(S.weak.length>6) S.weak=S.weak.slice(-6);
+    orb.className='result-orb learn'; orb.textContent='○';
+    document.getElementById('r-title').textContent='Time to Learn This Pattern';
+  } else {
+    prob.tags.forEach(t=>{ if(!S.weak.includes(t))S.weak.push(t); });
+    if(S.weak.length>6) S.weak=S.weak.slice(-6);
+    orb.className='result-orb fail'; orb.textContent='✗';
+    document.getElementById('r-title').textContent="Not Quite — Let's Fix It";
+  }
+  document.getElementById('r-sub').textContent=r.summary||'';
+  save();
+
+  // Metrics
+  const met=document.getElementById('r-metrics');
+  if(passed&&r.score!=null){
+    const tm=taken?Math.floor(taken/60)+'m'+String(taken%60).padStart(2,'0')+'s':'—';
+    met.innerHTML=
+      `<div class="met ${r.score>=80?'g':r.score>=60?'y':''}"><div class="mv">${r.score}</div><div class="ml">Score</div></div>`+
+      (!isSQL?`<div class="met b"><div class="mv">${r.tc||'—'}</div><div class="ml">Your O()</div></div><div class="met g"><div class="mv">${r.optTC||'—'}</div><div class="ml">Optimal O()</div></div>`:'')+
+      `<div class="met"><div class="mv">${tm}</div><div class="ml">Time Taken</div></div>`;
+  } else {
+    met.innerHTML=!isSQL
+      ?`<div class="met b"><div class="mv">${r.tc||'—'}</div><div class="ml">Optimal O()</div></div>`
+      :`<div class="met b"><div class="mv">SQL</div><div class="ml">Mode</div></div>`;
+  }
+
+  // Cards
+  const cards=document.getElementById('r-cards');
+  let html='';
+
+  if(passed){
+    html+=fcard('✓','Correctness',r.correctness,'highlight');
+    html+=fcard('◎','Efficiency',r.efficiency);
+    html+=fcard('≡','Code Quality',r.codeQuality);
+    html+=fcard('→','Improvements',r.improvements);
+    html+=fcard('★','Key Takeaway',r.keyTakeaway,'highlight');
+  } else if(S.gaveUp){
+    html+=fcard('!','Why This Was Tricky',r.whatWentWrong);
+    if(!isSQL && r.bruteForce) html+=fcard('①','Brute Force First',r.bruteForce,'warn');
+    html+=fcard('◉','The Key Insight',r.keyInsight,'warn');
+    html+=fcard('→',isSQL?'How to Write This Query':'Step-by-Step Approach',r.approach);
+    html+=fcard('≡',isSQL?'Query Walkthrough':'Solution Walkthrough',r.optimalWalkthrough);
+    html+=codeCard(prob.optimal,isSQL);
+    html+=fcard('↑','What to Practice Next',r.practiceAdvice);
+  } else {
+    html+=fcard('✗','What Went Wrong',r.correctness||r.whatWentWrong);
+    if(!isSQL && r.bruteForce) html+=fcard('①','Brute Force First',r.bruteForce,'warn');
+    html+=fcard('!','Key Insight',r.keyTakeaway||r.keyInsight,'warn');
+    html+=fcard('→','How to Fix It',r.improvements||r.approach);
+    html+=codeCard(prob.optimal,isSQL);
+  }
+  cards.innerHTML=html;
+
+  const actions=document.getElementById('r-actions');
+  actions.innerHTML='';
+
+  if(!passed){
+    const retryData={
+      keyInsight: r.keyInsight||r.keyTakeaway||'',
+      approach:   r.approach||r.improvements||''
+    };
+    const pb=document.createElement('div');
+    pb.className='prove-banner';
+    pb.innerHTML=`
+      <div style="flex-shrink:0;width:36px;height:36px;background:var(--orange3);border:2px solid var(--orange2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--orange)">!</div>
+      <div style="flex:1;min-width:0">
+        <h3>Prove You Got It</h3>
+        <p>The key insight, approach steps, and optimal solution are now on the Reference tab. Write the solution yourself — the AI checks that you understood it, not just copied it.</p>
+      </div>
+      <button class="prove-btn" id="prove-btn">Retry with Reference →</button>`;
+    cards.appendChild(pb);
+    document.getElementById('prove-btn').onclick = () => startProb(prob, 'retry', retryData);
+    actions.innerHTML=`<button class="act-btn secondary" onclick="goBack()">← Dashboard</button>`;
+  } else {
+    const reinProb=getReinforceProb(prob);
+    if(reinProb && reinProb.id!==prob.id){
+      const rb=document.createElement('div');
+      rb.className='reinforce-banner';
+      rb.innerHTML=`
+        <div style="flex-shrink:0;width:36px;height:36px;background:var(--purple3);border:2px solid var(--purple2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--purple)">◈</div>
+        <div style="flex:1;min-width:0">
+          <h3>Reinforce the Pattern</h3>
+          <p>Solidify <strong style="color:var(--text)">${prob.category}</strong> with a fresh problem: <strong style="color:var(--text)">${reinProb.title}</strong></p>
+        </div>
+        <button class="reinforce-btn" id="reinf-btn">Apply It Again →</button>`;
+      cards.appendChild(rb);
+      document.getElementById('reinf-btn').onclick = () => startProb(reinProb, 'reinforce');
+    }
+    actions.innerHTML=`<button class="act-btn primary" onclick="startDiff('${S.lastDiff}')">Next Problem →</button><button class="act-btn secondary" onclick="goBack()">← Dashboard</button>`;
+  }
+}
+
+function getReinforceProb(prob){
+  const ids=(REINFORCE_MAP[prob.category]||[]).filter(id=>id!==prob.id);
+  if(!ids.length) return null;
+  const id=ids[Math.floor(Math.random()*ids.length)];
+  return [...PROBLEMS.easy,...PROBLEMS.medium,...PROBLEMS.sql].find(p=>p.id===id)||null;
+}
+
+function fmt(content){
+  return String(content||'')
+    .replace(/\n/g,'<br>')
+    .replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+}
+function fcard(icon,title,content,cls=''){
+  if(!content)return'';
+  return`<div class="fcard ${cls}"><h3><span class="fcard-ico">${icon}</span>${title}</h3><div class="fbtext">${fmt(content)}</div></div>`;
+}
+function codeCard(code,isSQL=false){
+  return`<div class="fcard"><h3><span class="fcard-ico">${isSQL?'⊞':'{}'}</span>${isSQL?'Optimal SQL Query':'Optimal Solution'}</h3><div class="code-preview">${code.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div></div>`;
+}
+function renderError(prob){
+  document.getElementById('r-orb').className='result-orb learn';
+  document.getElementById('r-orb').textContent='!';
+  document.getElementById('r-title').textContent='AI Coach Unavailable';
+  document.getElementById('r-sub').textContent='Network issue. Here is the reference solution.';
+  document.getElementById('r-metrics').innerHTML='';
+  document.getElementById('r-cards').innerHTML=codeCard(prob.optimal,prob.diff==='sql');
+  document.getElementById('r-actions').innerHTML=`<button class="act-btn secondary" onclick="goBack()">← Dashboard</button>`;
+}
+function showLoader(msg){ document.getElementById('loader-txt').textContent=msg; document.getElementById('loader').classList.add('show'); }
+function hideLoader(){ document.getElementById('loader').classList.remove('show'); }
+
+/* ══ INIT ══ */
+refreshDash();
+</script>
+</body>
+</html>
